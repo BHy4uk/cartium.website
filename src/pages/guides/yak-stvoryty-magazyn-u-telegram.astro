@@ -1,0 +1,197 @@
+---
+import Page from '../../layouts/Page.astro';
+import Phone from '../../components/Phone.astro';
+import Icon from '../../components/Icon.astro';
+import { BOT_HANDLE, DOCS_LINKS, DOCS_URL, PLANS, TRIAL_DAYS } from '../../config';
+import { href } from '../../lib/site';
+import variants from '../../assets/shots/product-create-variants.png';
+import appearance from '../../assets/shots/appearance.webp';
+
+const title = 'Як створити магазин у Telegram: покрокова інструкція';
+const description =
+  'Від бота в @BotFather до першого оплаченого замовлення: каталог, оплата LiqPay чи mono, доставка Новою поштою. Покроково, з екранами.';
+// Bump when the steps change; it feeds Article.dateModified.
+const published = '2026-12-09';
+const modified = '2026-12-09';
+const basic = PLANS.find((p) => p.id === 'basic')!;
+
+const site = Astro.site!;
+const url = new URL(href('/guides/yak-stvoryty-magazyn-u-telegram/'), site).href;
+const home = new URL(href('/'), site).href;
+const article = {
+  '@type': 'Article',
+  '@id': `${url}#article`,
+  headline: 'Як створити магазин у Telegram',
+  description,
+  inLanguage: 'uk',
+  datePublished: published,
+  dateModified: modified,
+  author: { '@id': `${home}#org` },
+  publisher: { '@id': `${home}#org` },
+  mainEntityOfPage: { '@id': `${url}#webpage` },
+  image: new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/og.png`, site).href,
+};
+
+const steps = [
+  {
+    t: 'Створіть магазин у боті Cartium',
+    time: '≈ 5 хв',
+    body: `Відкрийте @${BOT_HANDLE} і натисніть Start. Бот попросить назву магазину і токен вашого Telegram-бота.`,
+  },
+  {
+    t: 'Отримайте токен у @BotFather',
+    time: '≈ 2 хв',
+    body: 'Надішліть @BotFather команду /newbot, введіть назву (її видно в чатах) і username латиницею із закінченням bot, наприклад urbanstyle_bot. Скопіюйте токен і надішліть боту Cartium. Повідомлення з токеном бот одразу видалить.',
+  },
+  {
+    t: 'Відкрийте панель керування',
+    time: '≈ 1 хв',
+    body: 'Відкрийте свого нового бота і натисніть Start. Ліворуч від поля введення з’явиться кнопка 🛍 Магазин. За нею ваш магазин, а внизу розділ Керування, де відбувається все налаштування.',
+  },
+  {
+    t: 'Створіть категорії',
+    time: '≈ 3 хв',
+    body: 'Керування → Товари → Категорії. Категорії потрібні до товарів: так покупець знайде потрібне за два дотики. Підкатегорії, наприклад «Одяг / Футболки», теж можна.',
+  },
+  {
+    t: 'Додайте товари',
+    time: '≈ 15 хв',
+    body: 'Фото, ціна, опис і варіанти: розміри й кольори заводяться варіантами, а не текстом в описі. Якщо товарів сотні, завантажте файл CSV або XLSX до 2 000 рядків.',
+  },
+  {
+    t: 'Увімкніть оплату',
+    time: '≈ 10 хв',
+    body: 'Керування → Налаштування → Оплати. LiqPay, plata by mono, Stripe, PayPal, реквізити, посилання чи післяплата. Заявку в банк на еквайринг подайте якомога раніше: перевірка триває кілька днів.',
+  },
+  {
+    t: 'Підключіть Нову пошту',
+    time: '≈ 5 хв',
+    body: 'Керування → Налаштування → Доставка. Потрібен API ключ із бізнес-кабінету Нової пошти. Після цього ТТН створюється з картки замовлення однією кнопкою.',
+  },
+  {
+    t: 'Оформіть вітрину і зробіть тестове замовлення',
+    time: '≈ 15 хв',
+    body: 'У розділі «Вигляд» оберіть шаблон, шрифт, кольори, банер і біжучий рядок. Потім пройдіть шлях покупця самі: тестовий товар за 1 грн, кошик, оплата, ТТН.',
+  },
+];
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Гайди', path: '/guides/' },
+    { name: 'Як створити магазин у Telegram', path: '/guides/yak-stvoryty-magazyn-u-telegram/' },
+  ]}
+  schema={[article]}
+  eyebrow="Гайд · близько години"
+  h1="Як створити магазин у Telegram"
+  lead="Покроково: від бота в @BotFather до першого оплаченого замовлення з ТТН Нової пошти. Без програміста, з телефона."
+  ctaLocation="guide_create_shop"
+>
+  <section class="block container" aria-labelledby="g1">
+    <div class="block-head">
+      <h2 id="g1">Три способи зробити магазин у Telegram</h2>
+    </div>
+    <div class="prose">
+      <h3>1. Канал або чат і замовлення в особистих</h3>
+      <p>
+        Найпростіше: фото товарів у каналі, а замовлення в переписці. Безкоштовно, але кожне замовлення це
+        десяток повідомлень: розмір, ціна, реквізити, скріншот оплати, ПІБ, відділення. На двадцяти замовленнях
+        на день це вже робочий день.
+      </p>
+      <h3>2. Власний бот з кодом</h3>
+      <p>
+        Бот на Python чи Node.js з бібліотекою для Telegram Bot API. Гнучко, але оплату, доставку, адмінку і
+        підтримку доведеться писати й утримувати самим або платити розробнику.
+      </p>
+      <h3>3. Готова платформа</h3>
+      <p>
+        Сервіс підключається до вашого бота і дає каталог, кошик, оплату й доставку. Так працює Cartium, і далі в
+        гайді шлях саме на ньому. Загальна логіка (свій бот, каталог, оплата, доставка, тестове замовлення) однакова
+        для будь-якої платформи.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="g2">
+    <div class="block-head">
+      <h2 id="g2">Що підготувати</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Telegram на телефоні. Комп'ютер не обов'язковий.</li>
+        <li>Фото товарів, ціни й розміри. Якщо вони вже є в таблиці, її можна імпортувати.</li>
+        <li>Для онлайн-оплати: заявка в LiqPay або plata by mono (банк перевіряє кілька днів), або акаунт Stripe чи PayPal.</li>
+        <li>Для Нової пошти: бізнес-кабінет із послугою «Інтернет-торгівля».</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="g3">
+    <div class="block-head">
+      <h2 id="g3">Вісім кроків до першого замовлення</h2>
+      <p class="body-muted">Разом близько години, не рахуючи очікування банку.</p>
+    </div>
+    <div class="prose">
+      <ol>
+        {steps.map((s) => (
+          <li>
+            <strong>{s.t}</strong> <span class="body-muted">({s.time})</span>
+            <br />
+            {s.body}
+          </li>
+        ))}
+      </ol>
+      <figure class="shot">
+        <Phone src={variants} alt="Форма товару в Cartium з варіантами розмірів і фото" width={280} sizes="280px" />
+        <figcaption>Товар з варіантами розмірів у демо-магазині.</figcaption>
+      </figure>
+      <figure class="shot">
+        <Phone src={appearance} alt="Редактор вигляду вітрини: шаблон, шрифт, кольори, фон" width={280} sizes="280px" />
+        <figcaption>Розділ «Вигляд»: шаблон, шрифт, кольори і фон вітрини.</figcaption>
+      </figure>
+      <p>
+        Кожен крок з екранами описаний у документації: <a href={`${DOCS_URL}quick-start/`} target="_blank" rel="noopener">швидкий старт</a>{" "}
+        і <a href={DOCS_LINKS.launch} target="_blank" rel="noopener">чекліст перед запуском</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="g4">
+    <div class="block-head">
+      <h2 id="g4">Як покупці знайдуть магазин</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Поставте посилання на бота в шапку профілю Instagram і в описи сторіс.</li>
+        <li>Закріпіть пост із посиланням у своєму Telegram-каналі.</li>
+        <li>Надішліть посилання клієнтам, з якими вже переписувалися в директі: тепер замовити можна без переписки.</li>
+        <li>Додайте QR-код на бирки, пакування і візитки.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="g5">
+    <div class="block-head">
+      <h2 id="g5">Скільки це коштує</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Перші {TRIAL_DAYS} днів безкоштовно, картка не потрібна. Далі тарифи від ${basic.monthly} на місяць, без відсотка
+        з продажів. Комісію за онлайн-оплату бере ваш банк чи платіжний сервіс за своїми умовами.
+      </p>
+      <p><a href={href('/#pricing')}>Порівняти тарифи</a></p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="g6">
+    <div class="block-head">
+      <h2 id="g6">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/oplata-v-telegram/')}>Оплата в Telegram-боті: LiqPay, mono, Stripe, PayPal <Icon name="arrow-right" /></a>
+      <a href={href('/nova-poshta-dlya-telegram-magazynu/')}>Нова пошта: ТТН із замовлення <Icon name="arrow-right" /></a>
+      <a href={href('/telegram-bot-dlya-magazynu/')}>Telegram-бот для магазину без програміста <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

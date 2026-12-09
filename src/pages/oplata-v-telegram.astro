@@ -1,0 +1,132 @@
+---
+import Page from '../layouts/Page.astro';
+import Phone from '../components/Phone.astro';
+import Icon from '../components/Icon.astro';
+import { DOCS_LINKS } from '../config';
+import { href } from '../lib/site';
+import payments from '../assets/shots/payments-list.webp';
+
+const title = 'Оплата в Telegram-боті: LiqPay, mono, Stripe, PayPal | Cartium';
+const description =
+  'Приймайте оплату карткою прямо в Telegram-магазині. Гроші йдуть на ваш рахунок LiqPay, plata by mono, Stripe чи PayPal, Cartium не бере відсоток.';
+
+const methods = [
+  { name: 'LiqPay', how: 'Онлайн-еквайринг: картка, Apple Pay, Google Pay', confirm: 'Автоматично' },
+  { name: 'plata by mono', how: 'Еквайринг Monobank: картка будь-якого банку, Apple Pay, Google Pay', confirm: 'Автоматично' },
+  { name: 'Stripe', how: 'Онлайн-оплата для Європи: картка, Apple Pay, Google Pay, BLIK, iDEAL та інші', confirm: 'Автоматично' },
+  { name: 'PayPal', how: 'Гаманець PayPal або картка на сторінці PayPal', confirm: 'Автоматично' },
+  { name: 'Оплата за посиланням', how: 'Ваше платіжне посилання, наприклад банка', confirm: 'Вручну' },
+  { name: 'За реквізитами', how: 'Переказ на рахунок за IBAN', confirm: 'Вручну' },
+  { name: 'Післяплата', how: 'Оплата при отриманні посилки', confirm: 'Під час отримання' },
+];
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Оплата в Telegram', path: '/oplata-v-telegram/' }]}
+  eyebrow="Оплата в Telegram"
+  h1="Оплата в Telegram-магазині без скріншотів чеків"
+  lead="Покупець оплачує замовлення карткою, Apple Pay чи Google Pay, не виходячи з Telegram. Гроші надходять на ваш рахунок, а замовлення саме отримує статус «Оплачено»."
+  ctaLocation="payments_page"
+>
+  <section class="block container" aria-labelledby="p1">
+    <div class="block-head">
+      <h2 id="p1">Сім способів оплати</h2>
+      <p class="body-muted">Для старту вистачить одного. Зв'язка «онлайн-оплата + післяплата» підходить майже всім.</p>
+    </div>
+    <div class="prose">
+      <table>
+        <thead><tr><th scope="col">Спосіб</th><th scope="col">Як працює</th><th scope="col">Підтвердження</th></tr></thead>
+        <tbody>
+          {methods.map((m) => (
+            <tr><td><strong>{m.name}</strong></td><td>{m.how}</td><td>{m.confirm}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Онлайн-способи підтверджуються самі: щойно банк прийняв платіж, замовлення стає оплаченим, а вам приходить
+        сповіщення в боті. Оплату за реквізитами чи посиланням ви позначаєте вручну, наприклад командою
+        <code>/markpaid</code>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="p2">
+    <div class="block-head">
+      <h2 id="p2">Гроші йдуть напряму вам</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Ви підключаєте <strong>власні</strong> ключі LiqPay, Merchant Token plata by mono, акаунти Stripe чи PayPal.
+        Платіж іде з картки покупця на ваш рахунок у цьому сервісі. Cartium не є платіжною організацією, не
+        тримає ваші гроші і не бере відсоток із продажів: ви платите лише за тариф.
+      </p>
+      <p>
+        Комісію еквайрингу бере банк чи платіжний сервіс за своїми умовами, так само як на сайті.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="p3">
+    <div class="block-head">
+      <h2 id="p3">Як підключити</h2>
+    </div>
+    <div class="prose">
+      <ol>
+        <li>
+          <strong>Подайте заявку в банк першою.</strong> LiqPay і plata by mono перевіряють бізнес кілька днів. Поки
+          чекаєте, приймайте оплату за реквізитами або післяплатою і налаштовуйте каталог.
+        </li>
+        <li>Отримайте ключі в кабінеті сервісу: для LiqPay публічний і приватний ключ, для mono Merchant Token.</li>
+        <li>
+          У магазині відкрийте <strong>Керування → Налаштування → Оплати</strong>, увімкніть спосіб і вставте ключі.
+          Статус <strong>Активний</strong> означає, що покупці вже бачать цей спосіб.
+        </li>
+        <li>Зробіть тестове замовлення на 1 грн і перевірте, що статус «Оплачено» з'явився сам.</li>
+      </ol>
+      <p>
+        Де саме взяти ключі в кожному сервісі, з екранами:{" "}
+        <a href={DOCS_LINKS.payments} target="_blank" rel="noopener">інструкція з підключення оплат</a>.
+      </p>
+      <figure class="shot">
+        <Phone src={payments} alt="Екран «Оплати» в Cartium: Stripe, PayPal, LiqPay, plata by mono, оплата за посиланням" width={300} sizes="300px" />
+        <figcaption>Способи оплати з перемикачами і статусами.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="p4">
+    <div class="block-head">
+      <h2 id="p4">Гривня, євро, злотий, долар</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Ціни ви вводите в основній валюті магазину. Якщо продаєте за кордон, увімкніть інші валюти: покупець бачить
+        ціну за сьогоднішнім курсом НБУ, а ви за потреби додаєте націнку до курсу.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="p5">
+    <div class="block-head">
+      <h2 id="p5">Безпека ключів</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Ключі LiqPay, monobank, Stripe і PayPal зберігаються лише в зашифрованому вигляді, а в налаштуваннях
+        видно тільки їхній початок. Не надсилайте ключі в чатах і нікому, крім магазину.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="p6">
+    <div class="block-head">
+      <h2 id="p6">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/nova-poshta-dlya-telegram-magazynu/')}>Нова пошта: ТТН із замовлення <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/#pricing')}>Тарифи <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>
