@@ -2,18 +2,22 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { SIGNUP_URL } from '../config';
+import { href } from '../lib/site';
 
+// On the home page the links are anchors (main.ts glides to them); elsewhere they lead back home.
+const isHome = Astro.url.pathname === href('/');
+const to = (hash: string) => (isHome ? hash : href(`/${hash}`));
 const links = [
-  { href: '#demo', label: 'Демо' },
-  { href: '#how', label: 'Запуск' },
-  { href: '#features', label: 'Можливості' },
-  { href: '#pricing', label: 'Тарифи' },
-  { href: '#faq', label: 'Питання' },
+  { href: to('#demo'), label: 'Демо' },
+  { href: to('#how'), label: 'Запуск' },
+  { href: to('#features'), label: 'Можливості' },
+  { href: to('#pricing'), label: 'Тарифи' },
+  { href: href('/guides/'), label: 'Гайди' },
 ];
 ---
 <header class="nav-wrap" data-nav>
   <nav class="nav" aria-label="Головна навігація">
-    <a href="#top" class="nav-logo" aria-label="Cartium, на початок сторінки"><Logo /></a>
+    <a href={isHome ? '#top' : href('/')} class="nav-logo" aria-label={isHome ? 'Cartium, на початок сторінки' : 'Cartium, на головну'}><Logo /></a>
     <ul class="nav-links">
       {links.map((l) => <li><a href={l.href} class="nav-link">{l.label}</a></li>)}
     </ul>

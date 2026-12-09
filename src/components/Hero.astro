@@ -28,6 +28,7 @@ let w = 0;
     </p>
     <h1 class="display hero-title">
       {lines.map((line, li) => (
+        <Fragment>
         <span class:list={['hl', `hl-${li + 1}`]} data-hl={li + 1}>
           {line.map((word, i) => (
             <Fragment>
@@ -35,6 +36,9 @@ let w = 0;
             </Fragment>
           ))}
         </span>
+        {/* A space between the lines, so the heading reads "Telegram, готовий" as text. */}
+        {li < lines.length - 1 && ' '}
+        </Fragment>
       ))}
     </h1>
     <div class="hero-row">

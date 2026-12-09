@@ -1,0 +1,148 @@
+---
+import Page from '../layouts/Page.astro';
+import Phone from '../components/Phone.astro';
+import Icon from '../components/Icon.astro';
+import { BOT_HANDLE, DOCS_LINKS, PLANS } from '../config';
+import { href } from '../lib/site';
+import catalog from '../assets/shots/shell-catalog.png';
+import orders from '../assets/shots/orders-list.png';
+
+const title = 'Telegram-бот для магазину без програміста | Cartium';
+const description =
+  'Готовий бот-магазин у вашому Telegram: каталог, кошик, оплата і замовлення. Свій бот від @BotFather, без коду і без відсотка з продажів.';
+const basic = PLANS.find((p) => p.id === 'basic')!;
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Бот для магазину', path: '/telegram-bot-dlya-magazynu/' }]}
+  eyebrow="Telegram-бот для магазину"
+  h1="Telegram-бот для магазину, який не треба писати"
+  lead="Покупець відкриває вашого бота і бачить повноцінний магазин: каталог з фото, розміри, кошик і оплату. Ви керуєте ним кнопками в Telegram, без коду і без програміста."
+  ctaLocation="bot_page"
+>
+  <section class="block container" aria-labelledby="b1">
+    <div class="block-head">
+      <h2 id="b1">Магазин усередині бота, а не меню з кнопок</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Є два види бот-магазинів. Перший відповідає повідомленнями: покупець натискає кнопки «Каталог», «Далі»,
+        «Додати», а товари приходять по одному в чат. Для трьох позицій це працює, для сотні вже ні.
+      </p>
+      <p>
+        Другий відкриває магазин прямо в Telegram, як окремий екран (Telegram Mini App). Саме так працює Cartium:
+        у вашому боті є кнопка <strong>🛍 Магазин</strong>, а за нею вітрина з категоріями, пошуком, фільтрами,
+        варіантами розмірів і кошиком. Оформлення займає два кроки: доставка й оплата.
+      </p>
+      <p>
+        Покупцю нічого не треба встановлювати і не треба реєструватися: магазин відкривається там, де він і так з
+        вами переписується.
+      </p>
+      <figure class="shot">
+        <Phone src={catalog} alt="Вітрина демо-магазину в Telegram: категорії, товари, кнопки додавання в кошик" width={300} sizes="300px" />
+        <figcaption>Так виглядає вітрина демо-магазину Cartium у Telegram.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="b2">
+    <div class="block-head">
+      <h2 id="b2">Бот ваш, покупці теж ваші</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Магазин працює у <strong>вашому власному боті</strong> з адресою на кшталт <code>t.me/urbanstyle_bot</code>.
+        Його створюєте ви в @BotFather за кілька хвилин, а Cartium лише підключається до нього за токеном.
+      </p>
+      <ul>
+        <li>Посилання на бота можна поставити в шапку Instagram, закріпити в каналі або надіслати клієнтам.</li>
+        <li>Покупці лишаються у вашій базі клієнтів: на тарифі Pro їм можна надіслати розсилку чи промокод.</li>
+        <li>Поруч немає чужих товарів, як на маркетплейсі, і Cartium не бере відсоток із продажів.</li>
+      </ul>
+      <p>
+        Токен бота безпечно надсилати: бот Cartium одразу видаляє повідомлення з ним і зберігає токен лише в
+        зашифрованому вигляді.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="b3">
+    <div class="block-head">
+      <h2 id="b3">Замовлення приходять у той самий Telegram</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Про кожне нове й оплачене замовлення бот пише вам у чат з кнопкою <strong>📋 Відкрити замовлення</strong>.
+        Повна робота з магазином іде в панелі <strong>Керування</strong>: товари, категорії, замовлення, оплати,
+        доставка, вигляд вітрини, команда.
+      </p>
+      <p>Для швидких дій є команди просто в чаті бота:</p>
+      <table>
+        <thead><tr><th scope="col">Команда</th><th scope="col">Що робить</th></tr></thead>
+        <tbody>
+          <tr><td><code>/orders</code></td><td>Показує список замовлень</td></tr>
+          <tr><td><code>/markpaid</code></td><td>Позначає замовлення оплаченим</td></tr>
+          <tr><td><code>/addproduct</code></td><td>Швидко додає товар</td></tr>
+          <tr><td><code>/guide</code></td><td>Коротка інструкція в чаті</td></tr>
+        </tbody>
+      </table>
+      <figure class="shot">
+        <Phone src={orders} alt="Список замовлень демо-магазину з фільтрами за статусом" width={300} sizes="300px" />
+        <figcaption>Замовлення демо-магазину з фільтрами за статусом.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="b4">
+    <div class="block-head">
+      <h2 id="b4">Написати бота самому, замовити чи взяти готовий</h2>
+    </div>
+    <div class="prose">
+      <table>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Свій код</th><th scope="col">Розробка на замовлення</th><th scope="col">Cartium</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Хто робить</th><td>Ви, якщо програмуєте</td><td>Підрядник</td><td>Ви, кнопками в боті</td></tr>
+          <tr><th scope="row">Оплата і Нова пошта</th><td>Інтеграції пишете самі</td><td>За окремий кошторис</td><td>Уже підключені, вводите свої ключі</td></tr>
+          <tr><th scope="row">Підтримка і оновлення</th><td>На вас</td><td>Окремий договір</td><td>Входять у тариф</td></tr>
+          <tr><th scope="row">Вартість</th><td>Ваш час і сервер</td><td>Разовий бюджет розробки</td><td>Від ${basic.monthly} на місяць, 0% з продажів</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Свій код має сенс, якщо потрібна логіка, якої немає в жодному сервісі. Для магазину одягу, косметики чи
+        хендмейду зазвичай вистачає готового: каталог, оплата, доставка і клієнти.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="b5">
+    <div class="block-head">
+      <h2 id="b5">Як запустити</h2>
+    </div>
+    <div class="prose">
+      <ol>
+        <li>Відкрийте <a href={`https://t.me/${BOT_HANDLE}?start=connect`} target="_blank" rel="noopener" data-track="create_store" data-cta-location="bot_page_steps">@{BOT_HANDLE}</a> і введіть назву магазину.</li>
+        <li>Створіть бота в @BotFather командою <code>/newbot</code> і надішліть його токен боту Cartium.</li>
+        <li>Відкрийте свого бота, натисніть <strong>🛍 Магазин</strong> і перейдіть у <strong>Керування</strong>.</li>
+        <li>Додайте категорії й товари, увімкніть оплату і доставку.</li>
+      </ol>
+      <p>
+        Покроково з екранами: <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>як створити магазин у Telegram</a>{" "}
+        і <a href={DOCS_LINKS.guide} target="_blank" rel="noopener">інструкція власника</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="b6">
+    <div class="block-head">
+      <h2 id="b6">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/oplata-v-telegram/')}>Оплата в Telegram-магазині <Icon name="arrow-right" /></a>
+      <a href={href('/nova-poshta-dlya-telegram-magazynu/')}>Нова пошта: ТТН із замовлення <Icon name="arrow-right" /></a>
+      <a href={href('/#demo')}>Спробувати демо-магазин <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

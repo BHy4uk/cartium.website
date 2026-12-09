@@ -1,0 +1,39 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { href, GUIDES, SELLER_PAGES } from '../../lib/site';
+
+const title = 'Гайди для продавців у Telegram | Cartium';
+const description =
+  'Практичні інструкції: як запустити магазин у Telegram, приймати оплату карткою і відправляти замовлення Новою поштою.';
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Гайди', path: '/guides/' }]}
+  eyebrow="Гайди"
+  h1="Гайди для продавців у Telegram"
+  lead="Практичні інструкції для тих, хто продає в Instagram і Telegram: як запустити магазин, приймати оплату і відправляти замовлення."
+  ctaLocation="guides_index"
+>
+  <section class="block container" aria-labelledby="gi1">
+    <div class="block-head">
+      <h2 id="gi1">Інструкції</h2>
+    </div>
+    <div class="next-links">
+      {GUIDES.map((g) => (
+        <a href={href(g.path)}>{g.title} <Icon name="arrow-right" /></a>
+      ))}
+    </div>
+  </section>
+  <section class="block container" aria-labelledby="gi2">
+    <div class="block-head">
+      <h2 id="gi2">Можливості Cartium</h2>
+    </div>
+    <div class="next-links">
+      {SELLER_PAGES.map((p) => (
+        <a href={href(p.path)}>{p.title} <Icon name="arrow-right" /></a>
+      ))}
+    </div>
+  </section>
+</Page>

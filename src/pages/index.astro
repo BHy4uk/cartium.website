@@ -16,12 +16,37 @@ import Pricing from '../components/Pricing.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
+import { PLANS, TRIAL_DAYS } from '../config';
+import { href } from '../lib/site';
 
-const title = 'Cartium: магазин у Telegram, готовий за вечір';
+const title = 'Магазин у Telegram з оплатою і Новою поштою | Cartium';
 const description =
   'Каталог, кошик, оплата LiqPay, plata by mono, Stripe і PayPal, ТТН Нової пошти, аналітика й розсилки в одному Telegram-боті. 14 днів безкоштовно.';
+const home = new URL(href('/'), Astro.site).href;
+// The product itself. No aggregateRating or review: there are none to show (docs/seo).
+const app = {
+  '@type': 'SoftwareApplication',
+  '@id': `${home}#app`,
+  name: 'Cartium',
+  applicationCategory: 'BusinessApplication',
+  applicationSubCategory: 'E-commerce',
+  operatingSystem: 'Telegram',
+  url: home,
+  description,
+  inLanguage: 'uk',
+  publisher: { '@id': `${home}#org` },
+  offers: PLANS.map((p) => ({
+    '@type': 'Offer',
+    name: p.name,
+    price: p.monthly,
+    priceCurrency: 'USD',
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: p.monthly, priceCurrency: 'USD', unitText: 'MONTH' },
+    description: `${p.tagline}. ${TRIAL_DAYS} днів безкоштовно.`,
+    url: `${home}#pricing`,
+  })),
+};
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} schema={[app]}>
   <Nav />
   <main id="main">
     <Hero />

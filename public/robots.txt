@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://cartium.store/sitemap-index.xml

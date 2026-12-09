@@ -11,8 +11,9 @@ export const SIGNUP_URL = `${BOT_URL}?start=connect`;
 export const SUPPORT_HANDLE = 'cartium_support';
 export const SUPPORT_URL = `https://t.me/${SUPPORT_HANDLE}`;
 
-// TODO: replace with the Cartium Telegram channel link.
-export const CHANNEL_URL = 'https://t.me/your_cartium_channel';
+// The Cartium Telegram channel. Empty until it exists: the page then hides the channel links
+// (FinalCta shows the support account in its place) instead of linking to a placeholder.
+export const CHANNEL_URL = '';
 
 const DOCS = 'https://docs.cartium.store';
 export const DOCS_URL = `${DOCS}/`;
