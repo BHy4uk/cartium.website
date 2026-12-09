@@ -23,6 +23,11 @@ const cols: { title: string; links: FooterLink[] }[] = [
     title: 'Продавцям',
     links: [
       ...SELLER_PAGES.map((p) => ({ href: href(p.path), label: p.label })),
+    ],
+  },
+  {
+    title: 'Гайди',
+    links: [
       ...GUIDES.map((p) => ({ href: href(p.path), label: p.label })),
       { href: href(GUIDES_INDEX.path), label: 'Усі гайди' },
     ],
@@ -103,8 +108,8 @@ const cols: { title: string; links: FooterLink[] }[] = [
   }
   .footer-cols {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 32px;
   }
   .footer-title {
     font-weight: 600;

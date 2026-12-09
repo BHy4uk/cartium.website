@@ -1,11 +1,22 @@
 ---
 import Icon from './Icon.astro';
 import { SUPPORT_HANDLE, SUPPORT_URL, DOCS_LINKS, TRIAL_DAYS } from '../config';
+import { href } from '../lib/site';
 
 const faq = [
   {
     q: 'Потрібен сайт або програміст?',
     a: 'Ні. Магазин працює всередині Telegram, а налаштовується кнопками в боті та у WebApp. Знадобиться лише власний бот від @BotFather, це кілька хвилин.',
+  },
+  {
+    q: 'Чи можна відкрити інтернет-магазин без сайту?',
+    a: 'Так. Каталог, кошик, оплата і доставка працюють у вашому Telegram-боті, тому домен, хостинг і конструктор сайтів не потрібні. Якщо сайт уже є, магазин у Telegram стане ще одним каналом продажів.',
+    link: { href: href('/internet-magazyn-bez-saitu/'), label: 'Магазин без сайту' },
+  },
+  {
+    q: 'Я продаю в Instagram. Що зміниться?',
+    a: 'Instagram лишається вітриною, а замовлення переїжджають з директу в магазин: покупець за посиланням у профілі сам обирає товар і розмір, платить і вказує відділення. У директі лишаються живі питання.',
+    link: { href: href('/guides/yak-prodavaty-v-instagram/'), label: 'Як продавати в Instagram' },
   },
   {
     q: 'Як покупці знайдуть мій магазин?',
@@ -60,7 +71,7 @@ const faq = [
           <div class="qa-a">
             <p>{f.a}</p>
             {f.link && (
-              <a class="qa-link" href={f.link.href} target="_blank" rel="noopener">{f.link.label}</a>
+              <a class="qa-link" href={f.link.href} {...(f.link.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{f.link.label}</a>
             )}
           </div>
         </details>

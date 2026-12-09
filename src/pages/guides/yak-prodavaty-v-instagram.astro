@@ -1,0 +1,115 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { TRIAL_DAYS } from '../../config';
+import { href } from '../../lib/site';
+import { articleSchema } from '../../lib/article';
+
+const path = '/guides/yak-prodavaty-v-instagram/';
+const title = 'Як продавати в Instagram без хаосу в директі';
+const description =
+  'Як почати продавати товари в Instagram і не тонути в переписці: профіль, контент, відповіді на «ціна?», оплата і доставка без скріншотів чеків.';
+const article = articleSchema(Astro.site!, path, 'Як продавати в Instagram', description, '2026-12-09', '2026-12-09');
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Гайди', path: '/guides/' },
+    { name: 'Як продавати в Instagram', path },
+  ]}
+  schema={[article]}
+  eyebrow="Гайд · 7 хвилин читання"
+  h1="Як продавати в Instagram і не тонути в директі"
+  lead="Instagram добре приводить покупців, але погано приймає замовлення. Ось як побудувати продажі так, щоб профіль продавав, а директ не забирав увесь день."
+  ctaLocation="guide_instagram"
+>
+  <section class="block container" aria-labelledby="ig1">
+    <div class="block-head">
+      <h2 id="ig1">1. Профіль, який відповідає на питання сам</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li><strong>Ім'я профілю</strong> з того, що ви продаєте: «Сукні з льону», а не лише назва бренду. Ім'я бере участь у пошуку Instagram.</li>
+        <li><strong>Опис</strong> у три рядки: що продаєте, кому, як замовити. Наприклад: «Доставка Новою поштою за 1–2 дні. Замовлення за посиланням нижче».</li>
+        <li><strong>Одне посилання</strong> на місце, де можна замовити: магазин, каталог або бот.</li>
+        <li><strong>Актуальні сторіс</strong>: розміри, доставка й оплата, обмін і повернення, відгуки ваших покупців.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ig2">
+    <div class="block-head">
+      <h2 id="ig2">2. Контент, що веде до покупки</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Ціна в пості або на фото. Фраза «ціна в директ» відсікає тих, хто не хоче писати першим.</li>
+        <li>Товар у русі: Reels з примірки, розпаковки, деталей тканини.</li>
+        <li>Наявність і розміри прямо в описі, щоб не відповідати на одне й те саме.</li>
+        <li>У кожному пості одна дія наприкінці: «Замовити за посиланням у профілі».</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ig3">
+    <div class="block-head">
+      <h2 id="ig3">3. Де губляться замовлення</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Типове замовлення в директі: ціна, розмір, наявність, реквізити, скріншот оплати, ПІБ, телефон,
+        відділення. Це десяток повідомлень, і на кожному кроці покупець може не дочекатися відповіді. Чим більше
+        замовлень, тим більше таких розмов висить одночасно.
+      </p>
+      <p>
+        Швидкі відповіді в Instagram і шаблони трохи допомагають, але не прибирають головне: замовлення все одно
+        збирається вручну з переписки.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ig4">
+    <div class="block-head">
+      <h2 id="ig4">4. Перенесіть оформлення замовлення з директу</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Директ лишається для живих питань, а замовлення покупець оформлює сам: обирає товар і розмір, платить
+        карткою і вказує відділення. Варіанти:
+      </p>
+      <ul>
+        <li><strong>Сайт-магазин.</strong> Підходить, якщо багато трафіку з Google. Потребує домену, налаштування і підтримки.</li>
+        <li><strong>Магазин у Telegram.</strong> Покупець переходить з профілю у ваш Telegram-бот, де відкривається каталог з кошиком і оплатою. Без реєстрації, а статус замовлення приходить у той самий чат.</li>
+      </ul>
+      <p>
+        Cartium робить другий варіант: <a href={href('/internet-magazyn-bez-saitu/')}>інтернет-магазин без сайту</a>{' '}
+        у вашому Telegram-боті, {TRIAL_DAYS} днів безкоштовно.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ig5">
+    <div class="block-head">
+      <h2 id="ig5">5. Оплата і доставка без ручної роботи</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Онлайн-оплата карткою замість скріншотів: <a href={href('/oplata-v-telegram/')}>оплата в Telegram-магазині</a>.</li>
+        <li>ТТН Нової пошти із замовлення, без копіювання адрес: <a href={href('/nova-poshta-dlya-telegram-magazynu/')}>Нова пошта для Telegram-магазину</a>.</li>
+        <li>Післяплата для тих, хто не готовий платити наперед.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ig6">
+    <div class="block-head">
+      <h2 id="ig6">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-prodavaty-v-telegram/')}>Як продавати в Telegram: канал, чат і магазин <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-pochaty-prodavaty-onlain/')}>Як почати продавати онлайн <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>
