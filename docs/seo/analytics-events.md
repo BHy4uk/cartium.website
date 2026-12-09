@@ -6,7 +6,13 @@
 В dataLayer пришли: `cta_click`, `telegram_create_store_click` (с UTM), `scroll_depth`,
 `feature_section_view`, `pricing_view`, `pricing_plan_select` (toggle и cta), `faq_expand`, `demo_open`.
 `demo_interaction` / `demo_completed` привязаны к шагам демо (`flag()` в `demo.ts`), в DebugView
-проверить после подключения GTM. Остаётся: контейнер GTM (теги GA4 Event под эти имена) и бэкенд-события.
+проверить после подключения GTM.
+
+Подключено 2026-12-09: GA4 `G-G01ZY78ZYT`, GTM `GTM-K3H5PZS6` (версия 2 опубликована),
+`PUBLIC_GTM_ID` задан в Vercel (Production). Содержимое контейнера лежит в `docs/seo/gtm-container.json`:
+Google tag на All Pages, тег GA4 Event `{{Event}}` по триггеру-регулярке со всеми событиями выше и
+23 переменных уровня данных. Его можно импортировать заново (Admin → Import Container → Merge).
+Остаётся: бэкенд-события регистрации и оплаты.
 
 ## Архитектура
 
