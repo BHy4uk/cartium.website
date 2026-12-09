@@ -1,6 +1,12 @@
 # Аналитика: архитектура и события
 
-Статус: **план, ждёт согласования** (2026-12-09). До реализации на сайте нет ни одного скрипта аналитики.
+Статус: **реализовано в ветке** (2026-12-09, `src/scripts/analytics.ts`), выключено, пока в Vercel не
+задан `PUBLIC_GTM_ID`. Проверено с тестовым ID в Chrome: до согласия ни одного запроса к Google, после
+«Прийняти» грузится только `gtm.js`; при «Лише необхідні» баннер не возвращается и запросов нет.
+В dataLayer пришли: `cta_click`, `telegram_create_store_click` (с UTM), `scroll_depth`,
+`feature_section_view`, `pricing_view`, `pricing_plan_select` (toggle и cta), `faq_expand`, `demo_open`.
+`demo_interaction` / `demo_completed` привязаны к шагам демо (`flag()` в `demo.ts`), в DebugView
+проверить после подключения GTM. Остаётся: контейнер GTM (теги GA4 Event под эти имена) и бэкенд-события.
 
 ## Архитектура
 
