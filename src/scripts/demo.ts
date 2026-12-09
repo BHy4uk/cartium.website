@@ -168,7 +168,14 @@ export function initDemo() {
     clock.dataset.state = state;
     clockNote.textContent = CLOCK_NOTES[state];
   };
+  let opened = false;
+  // Each kind of setting is reported once per visit (analytics-events.md).
+  const tracked = new Set<string>();
   const startClock = () => {
+    if (!opened) {
+      opened = true;
+      window.cartiumTrack?.('demo_open', { entry: 'studio' });
+    }
     if (clock.dataset.state !== 'idle') return;
     clockStart = performance.now();
     setClock('running');
@@ -203,11 +210,13 @@ export function initDemo() {
   const flag = (key: keyof typeof flags) => {
     if (flags[key]) return;
     flags[key] = true;
+    window.cartiumTrack?.('demo_interaction', { step: key });
     root.querySelector(`[data-step-flag="${key}"]`)?.classList.add('is-done');
     root.querySelector(`[data-clock-step="${key}"]`)?.classList.add('is-done');
     markCurrent();
     if (flags.style && flags.buy && flags.ship) {
       stopClock();
+      window.cartiumTrack?.('demo_completed', { duration_sec: Math.round((performance.now() - clockStart) / 1000) });
       window.setTimeout(() => showFinale(true), reduceMotion ? 0 : 900);
     }
   };
@@ -261,6 +270,10 @@ export function initDemo() {
     if (!el || !root.contains(el)) return;
     const key = el.dataset.set as keyof Look;
     look[key] = el.dataset.value!;
+    if (!tracked.has(key)) {
+      tracked.add(key);
+      window.cartiumTrack?.('demo_interaction', { step: String(key) });
+    }
     if (key === 'font') loadWebFonts();
     applyLook();
     flag('style');

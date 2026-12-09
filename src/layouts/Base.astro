@@ -5,6 +5,9 @@ import fontDisplay from '../assets/fonts/FixelDisplay-Bold.woff2?url';
 import fontText from '../assets/fonts/FixelText-Regular.woff2?url';
 import { SUPPORT_URL, BOT_URL, DOCS_URL } from '../config';
 import { href } from '../lib/site';
+import Consent from '../components/Consent.astro';
+
+const analytics = Boolean(import.meta.env.PUBLIC_GTM_ID);
 
 export type Crumb = { name: string; path: string };
 
@@ -136,5 +139,11 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
   <body>
     <a class="skip-link" href="#main">Перейти до змісту</a>
     <slot />
+    {analytics && <Consent />}
+    {analytics && (
+      <script>
+        import '../scripts/analytics';
+      </script>
+    )}
   </body>
 </html>

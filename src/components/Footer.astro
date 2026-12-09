@@ -76,6 +76,7 @@ const cols: { title: string; links: FooterLink[] }[] = [
     </div>
     <div class="footer-bottom">
       <p>© {year} Cartium</p>
+      {import.meta.env.PUBLIC_GTM_ID && <p><a href="#" data-consent-open>Налаштування cookie</a></p>}
       <p>Telegram є торговою маркою Telegram FZ-LLC. Cartium не повʼязаний з Telegram.</p>
     </div>
   </div>
