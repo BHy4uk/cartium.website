@@ -19,8 +19,8 @@ export default defineConfig({
     responsiveStyles: false,
   },
   integrations: [
-    // Only canonical, indexable pages: the 404 page is left out.
-    sitemap({ filter: (page) => !/\/404\/?$/.test(page) }),
+    // Only canonical, indexable pages: 404 and the noindex cookies note are left out.
+    sitemap({ filter: (page) => !/\/(404|cookies)\/?$/.test(page) }),
   ],
   devToolbar: { enabled: false },
 });
