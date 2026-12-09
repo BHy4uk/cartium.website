@@ -1,0 +1,107 @@
+---
+// Cookies and site analytics for visitors of cartium.store. Separate from the platform privacy
+// policy on cartium.work, which sellers accept in the product: a site visitor is not a client yet.
+import Page from '../layouts/Page.astro';
+import { LEGAL_LINKS } from '../config';
+
+const analytics = Boolean(import.meta.env.PUBLIC_GTM_ID);
+const updated = '9 грудня 2026';
+---
+<Page
+  title="Cookies і аналітика сайту | Cartium"
+  description="Які дані збирає сайт cartium.store, коли вмикається Google Analytics і як змінити свій вибір щодо cookies."
+  breadcrumbs={[{ name: 'Cookies і аналітика', path: '/cookies/' }]}
+  eyebrow="Для відвідувачів сайту"
+  h1="Cookies і аналітика сайту"
+  lead={`Як сайт cartium.store працює з cookies та аналітикою. Оновлено ${updated}.`}
+  ctaLocation="cookies_page"
+  plain
+>
+  <section class="block container" aria-labelledby="c1">
+    <div class="block-head">
+      <h2 id="c1">Коротко</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Аналітика на сайті вмикається лише після того, як ви натиснете «Прийняти» в банері.</li>
+        <li>Ми рахуємо, які сторінки та кнопки корисні. Імена, телефони, пошту чи платіжні дані сайт не збирає.</li>
+        <li>Реклами та рекламних cookies на сайті немає.</li>
+        <li>Свій вибір можна змінити будь-коли.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="c2">
+    <div class="block-head">
+      <h2 id="c2">Що працює без згоди</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Без вашої згоди сайт зберігає у браузері (local storage) лише дві технічні позначки: обрану світлу чи темну
+        тему та ваш вибір щодо аналітики, щоб не питати двічі. Вони не залишають ваш пристрій і нікому не передаються.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="c3">
+    <div class="block-head">
+      <h2 id="c3">Що вмикається після «Прийняти»</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Сайт завантажує Google Tag Manager і Google Analytics 4. Вони встановлюють cookies <code>_ga</code> і
+        <code>_ga_*</code>, за якими Google відрізняє один візит від іншого. Строк дії цих cookies до 2 років, якщо ви
+        не видалите їх раніше.
+      </p>
+      <p>Ми бачимо в аналітиці:</p>
+      <ul>
+        <li>які сторінки ви відкрили і наскільки прокрутили сторінку;</li>
+        <li>на які кнопки натиснули, зокрема перехід до бота Cartium у Telegram;</li>
+        <li>дії в демо «Студія вітрини»;</li>
+        <li>звідки ви прийшли: сайт, пошуковик або посилання з utm-мітками;</li>
+        <li>тип пристрою, браузер і приблизне місце (країна або місто), яке визначає Google.</li>
+      </ul>
+      <p>
+        Також сайт запам'ятовує utm-мітки посилання, за яким ви прийшли: на час візиту та до 90 днів для першого
+        джерела. Так ми розуміємо, які публікації приводять відвідувачів.
+      </p>
+      <p>
+        Google Signals і рекламні функції вимкнені. Дані в Google Analytics зберігаються 14 місяців. Отримувач даних
+        Google, обробка відбувається за
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">політикою конфіденційності Google</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="c4">
+    <div class="block-head">
+      <h2 id="c4">Як змінити вибір</h2>
+    </div>
+    <div class="prose">
+      <p>
+        {analytics ? (
+          <>Натисніть <a href="#" data-consent-open>«Налаштування cookie»</a> (це посилання є і внизу кожної сторінки) та
+          оберіть «Лише необхідні».</>
+        ) : (
+          <>Зараз аналітика на сайті вимкнена, тому вибирати нічого не потрібно.</>
+        )}{" "}
+        Після відмови аналітика більше не завантажується, а збережені utm-мітки видаляються. Cookies, які вже
+        встановив Google, можна видалити в налаштуваннях браузера.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="c5">
+    <div class="block-head">
+      <h2 id="c5">Якщо ви відкриваєте магазин</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Ця сторінка стосується лише сайту cartium.store. Коли ви переходите до бота Cartium і створюєте магазин,
+        діє <a href={LEGAL_LINKS.privacy} target="_blank" rel="noopener">Політика конфіденційності платформи</a>, яку
+        ви підтверджуєте окремо в продукті.
+      </p>
+      <p>Питання щодо даних: <a href="mailto:support@cartium.work">support@cartium.work</a>.</p>
+    </div>
+  </section>
+</Page>

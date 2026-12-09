@@ -20,10 +20,13 @@ interface Props {
   lead: string;
   /** Where the primary button sits, for analytics (page slug). */
   ctaLocation: string;
+  /** Reference pages (legal, cookies): no sales buttons. */
+  plain?: boolean;
+  noindex?: boolean;
 }
-const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation } = Astro.props;
+const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation, plain = false, noindex = false } = Astro.props;
 ---
-<Base title={title} description={description} breadcrumbs={breadcrumbs} schema={schema}>
+<Base title={title} description={description} breadcrumbs={breadcrumbs} schema={schema} noindex={noindex}>
   <Nav />
   <main id="main" class="page">
     <header class="page-head container">
@@ -42,6 +45,7 @@ const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation 
       {eyebrow && <p class="page-eyebrow">{eyebrow}</p>}
       <h1 class="display h1 page-title">{h1}</h1>
       <p class="lead page-lead">{lead}</p>
+      {!plain && (<>
       <div class="page-ctas">
         <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-track="create_store" data-cta-location={`${ctaLocation}_top`}>
           Створити магазин
@@ -50,12 +54,14 @@ const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation 
         <a class="btn btn-ghost" href={href('/#demo')}>Спробувати демо</a>
       </div>
       <p class="page-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
+      </>)}
     </header>
 
     <div class="page-body">
       <slot />
     </div>
 
+    {!plain && (
     <section class="page-end container" aria-labelledby="page-end-title">
       <h2 id="page-end-title" class="display h2">Спробуйте на своєму магазині</h2>
       <p class="lead">
@@ -69,6 +75,7 @@ const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation 
         <a class="btn btn-ghost" href={href('/#pricing')}>Тарифи</a>
       </div>
     </section>
+    )}
   </main>
   <Footer />
   <script>

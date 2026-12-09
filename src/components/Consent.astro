@@ -1,13 +1,13 @@
 ---
 // Cookie choice for site analytics. Rendered only when PUBLIC_GTM_ID is set (analytics.ts).
 // Quiet bar at the bottom, two equal choices: declining is as easy as accepting.
-import { LEGAL_LINKS } from '../config';
+import { href } from '../lib/site';
 ---
 <div class="consent" data-consent hidden role="dialog" aria-live="polite" aria-labelledby="consent-title">
   <div class="consent-inner">
     <p id="consent-title" class="consent-text">
       Ми використовуємо Google Analytics, щоб розуміти, які розділи сайту корисні. Без вашої згоди аналітика
-      не завантажується. <a href={LEGAL_LINKS.privacy} target="_blank" rel="noopener">Політика конфіденційності</a>
+      не завантажується. <a href={href('/cookies/')}>Докладніше</a>
     </p>
     <div class="consent-actions">
       <button type="button" class="btn btn-ghost btn-sm consent-btn" data-consent-deny>Лише необхідні</button>
