@@ -118,7 +118,7 @@ if (navWrap) {
 
 /* ---------- Theme ---------- */
 // Base.astro sets data-theme before paint; here the toggle flips it and remembers the choice.
-// Without a stored choice the page is dark.
+// Without a stored choice the page is light.
 const themeToggle = $<HTMLButtonElement>('[data-theme-toggle]');
 function applyTheme(theme: 'light' | 'dark') {
   root.dataset.theme = theme;
