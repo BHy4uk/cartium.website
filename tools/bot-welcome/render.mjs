@@ -17,13 +17,16 @@ const outDir = resolve(process.argv[2] ?? 'docs/telegram');
 const FPS = 30;
 const LOOP = 6;
 const STILL_AT = 4.6; // all three orders and the TTN chip on screen
+// Frames are shot at 2x and scaled down, so the status bar icons and small text stay sharp.
+const SCALE = 2;
+const DOWN = 'scale=1280:800:flags=lanczos';
 
 mkdirSync(outDir, { recursive: true });
 const frames = mkdtempSync(join(tmpdir(), 'bot-welcome-'));
 
 // The scene reads the logo and screenshots from the repo; allow file:// fetches.
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SCALE });
 await page.goto(pathToFileURL(join(here, 'scene.html')).href);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForFunction(() => document.querySelector('#brand')?.childElementCount > 0);
@@ -35,15 +38,19 @@ for (let f = 0; f < total; f++) {
   await page.screenshot({ path: join(frames, `f${String(f).padStart(4, '0')}.png`) });
 }
 await page.evaluate((t) => window.render(t), STILL_AT);
-const still = join(outDir, 'bot-welcome.png');
-await page.screenshot({ path: still });
+const stillRaw = join(frames, 'still.png');
+await page.screenshot({ path: stillRaw });
 await browser.close();
+
+const still = join(outDir, 'bot-welcome.png');
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', stillRaw, '-vf', DOWN, still]);
 
 const video = join(outDir, 'bot-welcome.mp4');
 execFileSync('ffmpeg', [
   '-y', '-loglevel', 'error',
   '-framerate', String(FPS),
   '-i', join(frames, 'f%04d.png'),
+  '-vf', DOWN,
   '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
   '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an',
   video,

@@ -5,7 +5,7 @@
 <title>Cartium bot welcome</title>
 <!--
   The animation on top of the @cartium_support_bot welcome message (docs/BOT_WELCOME.md).
-  One 6 s loop, driven by render(t) so tools/bot-welcome/render.mjs can step it frame by frame.
+  White stage, the phone shows the demo storefront (storefront.webp). One 6 s loop, driven by render(t) so tools/bot-welcome/render.mjs can step it frame by frame.
   Open the file in a browser to watch it play.
 -->
 <style>
@@ -15,9 +15,9 @@
   @font-face { font-family: 'Fixel Text'; src: url('../../src/assets/fonts/FixelText-SemiBold.woff2') format('woff2'); font-weight: 600; }
 
   :root {
-    --stage: #2a2a2e;
-    --ink: #f4f4f5;
-    --muted: #b4b4bb;
+    --stage: #ffffff;
+    --ink: #18181b;
+    --muted: #66666d;
     --violet: #6a4fe0;
     --lavender: #a594ff;
     --card: #ffffff;
@@ -34,15 +34,8 @@
     height: 800px;
     overflow: hidden;
     background:
-      radial-gradient(60% 75% at 52% 58%, rgba(124, 99, 242, 0.34), transparent 70%),
-      radial-gradient(120% 90% at 50% 0%, #34343a, var(--stage) 60%, #1f1f22);
-  }
-  .grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.05;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.9) 0.6px, transparent 0.6px);
-    background-size: 3px 3px;
+      radial-gradient(36% 56% at 58% 58%, rgba(124, 99, 242, 0.12), transparent 70%),
+      var(--stage);
   }
 
   .brand {
@@ -59,44 +52,60 @@
     font-weight: 600;
     font-size: 30px;
     letter-spacing: -0.03em;
-    background: linear-gradient(180deg, #ffffff 0%, #f1f1f3 26%, #9a9aa3 50%, #e4e4e8 68%, #ffffff 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--ink);
   }
 
   /* Modern iPhone, the same proportions as the site's Device component. */
   .phone {
     position: absolute;
-    left: 50%;
-    top: 92px;
+    left: 590px;
+    top: 100px;
     width: 316px;
-    margin-left: -158px;
     padding: 9px;
     border-radius: 54px;
     background: linear-gradient(145deg, #f5f5f7 0%, #8a8a93 16%, #d9d9de 34%, #4a4a50 58%, #bdbdc4 80%, #6a6a72 100%);
-    box-shadow: 0 60px 120px -30px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.18);
+    box-shadow: 0 50px 90px -30px rgba(24, 24, 27, 0.35), 0 12px 30px -12px rgba(24, 24, 27, 0.18);
   }
   .screen {
     position: relative;
     border-radius: 46px;
     overflow: hidden;
-    background: #fff;
+    background: #f8f8fa;
     border: 5px solid #0b0b0c;
   }
+  /* iOS status bar at iPhone 15 proportions (393 pt wide screen scaled to 288 px):
+     time centred in the left ear, cellular, Wi-Fi and battery centred in the right one. */
   .status {
+    position: relative;
     height: 40px;
+    color: #000;
+    background: #f8f8fa;
+  }
+  .status-time,
+  .status-icons {
+    position: absolute;
+    top: 12.5px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 6px 26px 0 30px;
-    font-weight: 600;
-    font-size: 14px;
-    color: #111;
-    background: #fff;
+    justify-content: center;
+    width: 98px;
+    height: 16px;
   }
+  .status-time {
+    left: 0;
+    font-family: -apple-system, 'SF Pro Text', 'Fixel Text', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: -0.02em;
+  }
+  .status-icons {
+    right: 0;
+    gap: 4px;
+  }
+  .status-icons svg { display: block; }
   .island {
     position: absolute;
+    z-index: 2;
     top: 9px;
     left: 50%;
     width: 92px;
@@ -105,20 +114,18 @@
     border-radius: 20px;
     background: #0b0b0c;
   }
-  .status-icons { display: flex; gap: 5px; align-items: center; }
-  .status-icons i { display: block; background: #111; border-radius: 2px; }
   .screen img { display: block; width: 100%; height: auto; }
 
   .card {
     position: absolute;
-    left: 150px;
+    left: 112px;
     top: 0;
     width: 384px;
     padding: 16px 18px 15px;
     border-radius: 22px;
     background: var(--card);
     color: var(--card-ink);
-    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 24px 50px -20px rgba(24, 24, 27, 0.28), 0 2px 6px rgba(24, 24, 27, 0.06);
     transform-origin: 50% 0;
     will-change: transform, opacity;
   }
@@ -176,16 +183,16 @@
 
   .ttn {
     position: absolute;
-    left: 760px;
-    top: 470px;
+    left: 846px;
+    top: 452px;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 16px 22px 16px 16px;
     border-radius: 22px;
-    background: rgba(28, 28, 31, 0.86);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 30px 60px -24px rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(12px);
+    background: #2a2a2e;
+    color: #f4f4f5;
+    box-shadow: 0 24px 50px -20px rgba(24, 24, 27, 0.45);
     will-change: transform, opacity;
   }
   .ttn-icon {
@@ -198,33 +205,49 @@
     color: #18181b;
     font-size: 22px;
   }
-  .ttn p { font-size: 14px; color: var(--muted); }
+  .ttn p { font-size: 14px; color: #b4b4bb; }
   .ttn strong {
     display: block;
     font-family: 'Fixel Display', sans-serif;
     font-weight: 600;
     font-size: 19px;
-    color: var(--ink);
+    color: #f4f4f5;
     letter-spacing: -0.01em;
   }
 </style>
 </head>
 <body>
 <div class="scene">
-  <div class="grain"></div>
-
   <div class="brand" id="brand"></div>
 
   <div class="phone" id="phone">
     <div class="screen">
       <div class="island"></div>
       <div class="status">
-        <span>9:41</span>
+        <span class="status-time">9:41</span>
         <span class="status-icons">
-          <i style="width:17px;height:11px"></i><i style="width:15px;height:11px"></i><i style="width:25px;height:12px;border-radius:4px"></i>
+          <!-- Cellular: four rising bars, all full. -->
+          <svg width="15" height="10" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="7" width="3" height="4" rx="0.8" />
+            <rect x="4.6" y="5" width="3" height="6" rx="0.8" />
+            <rect x="9.2" y="2.6" width="3" height="8.4" rx="0.8" />
+            <rect x="13.8" y="0" width="3" height="11" rx="0.8" />
+          </svg>
+          <!-- Wi-Fi: dot and two arcs fanning up from one point, full strength. -->
+          <svg width="14" height="10" viewBox="0 0 15.5 11" fill="currentColor" aria-hidden="true">
+            <path d="M7.75 2.3c2.2 0 4.2.85 5.7 2.25.12.11.3.11.42-.01l1.07-1.08a.3.3 0 0 0 0-.43A10.24 10.24 0 0 0 7.75 0C4.98 0 2.47 1.1.56 3.03a.3.3 0 0 0 0 .43l1.07 1.08c.12.12.3.12.42.01A8.24 8.24 0 0 1 7.75 2.3Z" />
+            <path d="M7.75 5.75c1.2 0 2.3.45 3.15 1.2.12.1.3.1.41-.01l1.07-1.08a.3.3 0 0 0 0-.44 6.66 6.66 0 0 0-9.26 0 .3.3 0 0 0 0 .44l1.07 1.08c.11.11.29.11.41.01.85-.75 1.95-1.2 3.15-1.2Z" />
+            <path d="M9.86 8.32a.3.3 0 0 0-.01-.44 3.1 3.1 0 0 0-4.2 0 .3.3 0 0 0-.01.44l1.9 1.92c.12.12.31.12.43 0l1.9-1.92Z" />
+          </svg>
+          <!-- Battery: outlined body, charge fill and the cap on the right. -->
+          <svg width="24" height="11" viewBox="0 0 27 13" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="22.5" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity="0.4" />
+            <rect x="2" y="2" width="19.5" height="9" rx="2.4" fill="currentColor" />
+            <path d="M24.5 4.4v4.2c.85-.36 1.4-1.2 1.4-2.1s-.55-1.74-1.4-2.1Z" fill="currentColor" fill-opacity="0.45" />
+          </svg>
         </span>
       </div>
-      <img src="../../src/assets/shots/shell-catalog.png" alt="" />
+      <img src="storefront.webp" alt="" />
     </div>
   </div>
 
@@ -283,7 +306,7 @@
 
     // The phone breathes once per loop, so frame 0 and the last frame meet.
     const float = Math.sin((t / LOOP) * Math.PI * 2);
-    phone.style.transform = `translateY(${float * 6}px) rotate(${float * 0.6 - 2}deg)`;
+    phone.style.transform = `translateY(${float * 6}px)`;
 
     cards.forEach((el, i) => {
       const p = clamp((t - ENTER[i]) / 0.7);
@@ -297,9 +320,8 @@
       const y = 168 + depth * 162;
       const x = (1 - spring(p)) * -60;
       const scale = (0.9 + 0.1 * spring(p)) * (1 - depth * 0.04);
-      // Older cards stay opaque and step back by dimming, so the stack never shows through itself.
+      // Cards stay opaque once in, so the stack never shows through itself; older ones only shrink a little.
       el.style.opacity = String(Math.min(1, p * 2.2) * (1 - out));
-      el.style.filter = `brightness(${1 - depth * 0.14})`;
       el.style.zIndex = String(10 + i);
       el.style.transform = `translate(${x}px, ${y - out * 24}px) scale(${scale})`;
     });
@@ -309,14 +331,11 @@
     ttn.style.transform = `translate(${(1 - spring(q)) * 50}px, ${-out * 24}px) scale(${0.92 + 0.08 * spring(q)})`;
   };
 
-  // Logo mark from src/assets/logos/logo.svg, painted in chrome.
+  // Logo mark from src/assets/logos/logo.svg, in ink.
   fetch('../../src/assets/logos/logo.svg')
     .then((r) => r.text())
     .then((svg) => {
-      const chrome =
-        '<defs><linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f5f7"/><stop offset=".35" stop-color="#c9c9cf"/><stop offset=".6" stop-color="#7d7d86"/><stop offset="1" stop-color="#e4e4e8"/></linearGradient></defs>';
-      document.getElementById('brand').innerHTML =
-        svg.replace(/<svg([^>]*)>/, `<svg$1>${chrome}`).replace('fill="#16233b"', 'fill="url(#chrome)"') + '<span>Cartium</span>';
+      document.getElementById('brand').innerHTML = svg.replace('fill="#16233b"', 'fill="#18181b"') + '<span>Cartium</span>';
     })
     .catch(() => {
       document.getElementById('brand').innerHTML = '<span>Cartium</span>';
