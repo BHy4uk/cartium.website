@@ -1,0 +1,89 @@
+---
+// Cookie choice for site analytics. Rendered only when PUBLIC_GTM_ID is set (analytics.ts).
+// Quiet bar at the bottom, two equal choices: declining is as easy as accepting.
+import { href } from '../lib/site';
+---
+<div class="consent" data-consent hidden role="dialog" aria-live="polite" aria-labelledby="consent-title">
+  <div class="consent-inner">
+    <p id="consent-title" class="consent-text">
+      Ми використовуємо cookies для аналітики та покращення сайту. <a href={href('/cookies/')}>Докладніше</a>
+    </p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-ghost btn-sm consent-btn" data-consent-deny>Лише необхідні</button>
+      <button type="button" class="btn btn-ghost btn-sm consent-btn" data-consent-accept>Прийняти</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .consent {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: calc(var(--z-sticky-cta) + 1);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.5s var(--ease-spring);
+  }
+  .consent.is-open {
+    opacity: 1;
+    transform: none;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent-inner {
+    pointer-events: auto;
+    width: min(760px, 100%);
+    display: flex;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 14px 14px 14px 22px;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 24px 60px -20px rgba(0, 0, 0, 0.55);
+  }
+  .consent-text {
+    flex: 1;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .consent-text a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .consent-actions {
+    display: flex;
+    gap: 8px;
+    flex: none;
+  }
+  .consent-btn {
+    padding: 0 18px;
+  }
+  @media (max-width: 640px) {
+    .consent-inner {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 16px;
+    }
+    .consent-actions > * {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .consent {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

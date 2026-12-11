@@ -1,0 +1,43 @@
+---
+// Short cookies note for site visitors, linked only from the consent banner ("Докладніше").
+// Separate from the platform privacy policy on cartium.work, which sellers accept in the product.
+import Page from '../layouts/Page.astro';
+import { LEGAL_LINKS } from '../config';
+
+const analytics = Boolean(import.meta.env.PUBLIC_GTM_ID);
+---
+<Page
+  title="Cookies на сайті | Cartium"
+  description="Як сайт cartium.store використовує cookies і аналітику."
+  breadcrumbs={[{ name: 'Cookies', path: '/cookies/' }]}
+  h1="Cookies на сайті"
+  lead="Коротко про те, що зберігає сайт cartium.store."
+  ctaLocation="cookies_page"
+  plain
+  noindex
+>
+  <section class="block container" aria-label="Cookies">
+    <div class="prose">
+      <ul>
+        <li>Без вашої згоди сайт пам'ятає лише обрану тему і вашу відповідь на банер.</li>
+        <li>
+          Якщо ви натиснете «Прийняти», вмикається Google Analytics: ми бачимо, які сторінки й кнопки відкривають
+          відвідувачі та звідки вони прийшли. Імена, телефони, пошту чи платіжні дані сайт не збирає.
+        </li>
+        <li>Реклами й рекламних cookies немає. Дані аналітики зберігаються 14 місяців.</li>
+        <li>
+          {analytics ? (
+            <>Змінити вибір можна будь-коли: <a href="#" data-consent-open>налаштування cookie</a>.</>
+          ) : (
+            <>Змінити вибір можна будь-коли через банер внизу сайту.</>
+          )}
+        </li>
+      </ul>
+      <p>
+        Коли ви створюєте магазин у боті Cartium, діє
+        <a href={LEGAL_LINKS.privacy} target="_blank" rel="noopener">Політика конфіденційності платформи</a>. Питання:{" "}
+        <a href="mailto:support@cartium.work">support@cartium.work</a>.
+      </p>
+    </div>
+  </section>
+</Page>

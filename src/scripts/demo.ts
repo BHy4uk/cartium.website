@@ -16,6 +16,7 @@ type Line = { id: string; size: string; qty: number };
 type Pay = 'liqpay' | 'mono' | 'cod';
 type Look = {
   template: string;
+  bg: string;
   mode: string;
   accent: string;
   buttons: string;
@@ -29,6 +30,7 @@ const PAY_NAMES: Record<Pay, string> = { liqpay: 'LiqPay', mono: 'plata by mono'
 const FIRST_ORDER = 58; // continues the demo data on the documentation screenshots
 const DEFAULT_LOOK: Look = {
   template: 'classic',
+  bg: 'mist',
   mode: 'light',
   accent: 'auto',
   buttons: 'filled',
@@ -52,6 +54,21 @@ const RADIUS: Record<string, [string, string, string]> = {
 };
 const WEB_FONTS =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap';
+
+type Sec = 'none' | 'header' | 'template' | 'cards' | 'colors' | 'bg' | 'font' | 'promo';
+type Bg = { id: string; label: string; bg: string; card: string };
+// What the selection tag on the phone calls each editable element.
+const SEC_TAG: Record<Sec, string> = {
+  none: '',
+  header: 'Шапка',
+  template: 'Банер',
+  cards: 'Картка товару',
+  colors: 'Кольори',
+  bg: 'Фон',
+  font: 'Шрифт',
+  promo: 'Верхній рядок',
+};
+const DARK_BGS = new Set(['graphite', 'black']);
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')} грн`;
@@ -113,8 +130,7 @@ export function initDemo() {
   const sheet = q('[data-sheet]');
   const toast = q('[data-toast]');
   const log = q('[data-chat-log]');
-  const hint = q('[data-chat-hint]');
-  const hintText = q('[data-chat-hint-text]');
+  const stats = q('[data-stats]');
   const finale = q('[data-finale]');
   const initialLog = log.innerHTML;
 
@@ -132,53 +148,92 @@ export function initDemo() {
     logoUrl: '',
   };
 
+  /* ----- Stopwatch ----- */
+  // Runs from the visitor's first touch of the studio to the TTN, so they time the sale themself.
+  const clock = q('[data-clock]');
+  const clockTime = q('[data-clock-time]');
+  const clockNote = q('[data-clock-note]');
+  const CLOCK_NOTES = {
+    idle: 'Рахує час від першого кліку до ТТН.',
+    running: 'Від першого кліку. Зупиниться на ТТН.',
+    done: 'Від першого кліку до ТТН. Справжній запуск з товарами й оплатою: близько 35 хв.',
+  };
+  let clockStart = 0;
+  let clockTimer = 0;
+  const clockText = (ms: number) => {
+    const sec = Math.floor(ms / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  };
+  const setClock = (state: keyof typeof CLOCK_NOTES) => {
+    clock.dataset.state = state;
+    clockNote.textContent = CLOCK_NOTES[state];
+  };
+  let opened = false;
+  // Each kind of setting is reported once per visit (analytics-events.md).
+  const tracked = new Set<string>();
+  const startClock = () => {
+    if (!opened) {
+      opened = true;
+      window.cartiumTrack?.('demo_open', { entry: 'studio' });
+    }
+    if (clock.dataset.state !== 'idle') return;
+    clockStart = performance.now();
+    setClock('running');
+    clockTimer = window.setInterval(() => (clockTime.textContent = clockText(performance.now() - clockStart)), 250);
+  };
+  const stopClock = () => {
+    window.clearInterval(clockTimer);
+    const text = clockText(performance.now() - clockStart);
+    clockTime.textContent = text;
+    q('[data-finale-time]').textContent = text;
+    setClock('done');
+  };
+  const resetClock = () => {
+    window.clearInterval(clockTimer);
+    clockTime.textContent = '0:00';
+    setClock('idle');
+  };
+  const studio = q('.studio-grid');
+  ['pointerdown', 'keydown', 'input'].forEach((type) => studio.addEventListener(type, startClock));
+
   /* ----- Progress ----- */
   const flags = { style: false, buy: false, ship: false };
   const markCurrent = () => {
     const next = (Object.keys(flags) as (keyof typeof flags)[]).find((k) => !flags[k]);
     qa('[data-step-flag]').forEach((el) => el.classList.toggle('is-current', el.dataset.stepFlag === next));
   };
+  const showFinale = (on: boolean) => {
+    finale.classList.toggle('is-ready', on);
+    finale.setAttribute('aria-hidden', String(!on));
+    finale.toggleAttribute('inert', !on);
+  };
   const flag = (key: keyof typeof flags) => {
     if (flags[key]) return;
     flags[key] = true;
+    window.cartiumTrack?.('demo_interaction', { step: key });
     root.querySelector(`[data-step-flag="${key}"]`)?.classList.add('is-done');
+    root.querySelector(`[data-clock-step="${key}"]`)?.classList.add('is-done');
     markCurrent();
-    if (flags.style && flags.buy && flags.ship) finale.classList.add('is-ready');
+    if (flags.style && flags.buy && flags.ship) {
+      stopClock();
+      window.cartiumTrack?.('demo_completed', { duration_sec: Math.round((performance.now() - clockStart) / 1000) });
+      window.setTimeout(() => showFinale(true), reduceMotion ? 0 : 900);
+    }
   };
   const resetFlags = () => {
     (Object.keys(flags) as (keyof typeof flags)[]).forEach((k) => (flags[k] = false));
-    qa('[data-step-flag]').forEach((el) => el.classList.remove('is-done'));
+    qa('[data-step-flag], [data-clock-step]').forEach((el) => el.classList.remove('is-done'));
     markCurrent();
-    finale.classList.remove('is-ready');
+    showFinale(false);
   };
-
-  /* ----- Tabs ----- */
-  const tabs = qa<HTMLButtonElement>('[role="tab"]');
-  const selectTab = (tab: HTMLButtonElement, focus = false) => {
-    tabs.forEach((t) => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      const pane = root.querySelector<HTMLElement>(`[data-pane="${t.dataset.tab}"]`);
-      if (pane) pane.hidden = !on;
-    });
-    if (tab.dataset.tab === 'font') loadWebFonts();
-    if (focus) tab.focus();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => selectTab(t));
-    t.addEventListener('keydown', (e) => {
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      e.preventDefault();
-      selectTab(tabs[(i + step + tabs.length) % tabs.length], true);
-    });
-  });
 
   /* ----- Applying the look ----- */
   const customColor = q<HTMLInputElement>('[data-demo-color]');
   const customSwatch = customColor.closest('.sw')!;
+  const backgrounds: Bg[] = JSON.parse(q('[data-demo-backgrounds]').textContent || '[]');
+  const bgById = new Map(backgrounds.map((b) => [b.id, b]));
   const applyLook = () => {
+    look.mode = DARK_BGS.has(look.bg) ? 'dark' : 'light';
     phone.dataset.template = look.template;
     phone.dataset.promo = look.promo;
     screen.classList.toggle('is-dark', look.mode === 'dark');
@@ -189,6 +244,11 @@ export function initDemo() {
     screen.style.setProperty('--ds-r-ctrl', rctrl);
     screen.style.setProperty('--ds-r-pill', rpill);
     screen.style.setProperty('--ds-font', FONT_STACKS[look.font]);
+    const bg = bgById.get(look.bg);
+    if (bg) {
+      screen.style.setProperty('--ds-bg', bg.bg);
+      screen.style.setProperty('--ds-card', bg.card);
+    }
 
     // Accent, as theme.js resolves it: the fill, the text on it, and a version that reads as text.
     const fill = look.accent === 'auto' ? DEFAULT_ACCENT[look.mode] : look.accent;
@@ -210,6 +270,10 @@ export function initDemo() {
     if (!el || !root.contains(el)) return;
     const key = el.dataset.set as keyof Look;
     look[key] = el.dataset.value!;
+    if (!tracked.has(key)) {
+      tracked.add(key);
+      window.cartiumTrack?.('demo_interaction', { step: String(key) });
+    }
     if (key === 'font') loadWebFonts();
     applyLook();
     flag('style');
@@ -307,7 +371,7 @@ export function initDemo() {
   q('[data-demo-shuffle]').addEventListener('click', () => {
     const accents = qa('[data-set="accent"]').map((el) => el.dataset.value!);
     look.template = pick(qa('[data-set="template"]').map((el) => el.dataset.value!).filter((t) => t !== look.template));
-    look.mode = pick(['light', 'dark']);
+    look.bg = pick(backgrounds.map((b) => b.id));
     look.accent = pick(accents);
     look.buttons = pick(['filled', 'outline']);
     look.radius = pick(['rounded', 'medium', 'sharp']);
@@ -316,7 +380,7 @@ export function initDemo() {
     loadWebFonts();
     applyLook();
     flag('style');
-    if (!reduceMotion) phone.animate([{ transform: 'scale(0.985)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    if (!reduceMotion) phone.animate([{ transform: 'scale(0.985)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
   });
 
   /* ----- Screens ----- */
@@ -418,7 +482,6 @@ export function initDemo() {
     sheet.setAttribute('aria-hidden', 'true');
     updateBadge(true);
     say('Додано в кошик');
-    hintText.textContent = 'Тепер відкрийте кошик і оформіть замовлення';
   });
 
   /* ----- Cart ----- */
@@ -429,7 +492,7 @@ export function initDemo() {
     const n = count();
     badge.hidden = n === 0;
     badge.textContent = String(n);
-    if (bump && !reduceMotion) badge.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    if (bump && !reduceMotion) badge.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
   const linesBox = q('[data-cart-lines]');
   const renderCart = () => {
@@ -534,7 +597,8 @@ export function initDemo() {
 
   const tpl = root.querySelector<HTMLTemplateElement>('[data-tpl-order]')!;
   const notifyOwner = (n: number, sum: number, lines: Line[], pay: Pay) => {
-    hint.hidden = true;
+    log.querySelector('[data-chat-empty]')?.remove();
+    stats.hidden = false;
     const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
     const set = (f: string, text: string) => (node.querySelector(`[data-f="${f}"]`)!.textContent = text);
     set('title', pay === 'cod' ? `📦 Нове замовлення #${n} (накладений платіж)` : `📦 Нове замовлення #${n}`);
@@ -578,8 +642,183 @@ export function initDemo() {
     q('[data-dchat]').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   });
 
+  /* ----- Live editor: tap the shop, edit it in the panel (Редагування / Перегляд) ----- */
+  // As in the real Вигляд: the preview is the shop itself. In Редагування every editable element
+  // wears a dashed frame; a tap selects it and opens its settings (the side panel on wide screens,
+  // a sheet over the shop on phones). Зберегти switches to Перегляд, where the shop works for buyers.
+  const panel = q('[data-ed]');
+  const edSheet = q('[data-ed-sheet]');
+  const edSheetHome = edSheet.parentElement!;
+  const edSheetNext = edSheet.nextElementSibling;
+  const sections = qa<HTMLElement>('[data-sec]');
+  const dockBtns = qa<HTMLButtonElement>('[data-ed-dock-sec]');
+  const modeBtns = qa<HTMLButtonElement>('.ed-modes [data-ed-mode]');
+  const sel = q('[data-ed-sel]');
+  const selTag = q('[data-ed-sel-tag]');
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const guide = q('[data-ed-guide]');
+  const guideRows = qa('[data-ed-guide] li');
+  const ed = { editing: true, sec: 'none' as Sec, target: null as HTMLElement | null, touched: false, sheetOpen: false };
+
+  const visible = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0;
+  const defaultTarget = (sec: Sec) =>
+    qa<HTMLElement>(`[data-ed-target="${sec}"]`).find((el) => visible(el)) ?? null;
+  const setSheetOpen = (on: boolean) => {
+    ed.sheetOpen = on && narrow.matches;
+    phone.dataset.sheetOpen = String(ed.sheetOpen);
+    // A closed sheet on a phone sits below the screen: keep it out of the tab order.
+    edSheet.inert = narrow.matches && !ed.sheetOpen;
+  };
+  const placeSheet = () => {
+    if (narrow.matches) {
+      if (edSheet.parentElement !== screen) screen.append(edSheet);
+      setSheetOpen(ed.sheetOpen);
+    } else if (edSheet.parentElement !== edSheetHome) {
+      edSheetHome.insertBefore(edSheet, edSheetNext);
+      setSheetOpen(false);
+    }
+  };
+  narrow.addEventListener('change', placeSheet);
+
+  const selectSec = (sec: Sec, target: HTMLElement | null = null, open = true) => {
+    const changed = sec !== ed.sec;
+    ed.sec = sec;
+    ed.target = target ?? defaultTarget(sec);
+    sections.forEach((el) => {
+      const on = el.dataset.sec === sec;
+      if (el.hidden === !on) return;
+      el.hidden = !on;
+      if (on) el.scrollTop = 0;
+    });
+    dockBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.edDockSec === sec)));
+    if (sec === 'font') loadWebFonts();
+    if (open) setSheetOpen(true);
+    // The sheet rises from the phone's bottom edge: make sure that edge is on screen.
+    if (ed.sheetOpen) {
+      const over = phone.getBoundingClientRect().bottom - (window.innerHeight - 88);
+      if (over > 0) window.scrollBy({ top: over, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    // On a phone the sheet covers the lower part: bring the element into the part above it.
+    if (ed.sheetOpen && ed.target && catalogScreen.contains(ed.target)) {
+      const top = ed.target.getBoundingClientRect().top - catalogScreen.getBoundingClientRect().top + catalogScreen.scrollTop;
+      catalogScreen.scrollTo({ top: Math.max(0, top - 12), behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    if (!changed || reduceMotion) return;
+    sel.animate([{ scale: '1.04' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+  };
+
+  const targets = qa<HTMLElement>('[data-ed-target]');
+  const setEditing = (on: boolean, quiet = false) => {
+    ed.editing = on;
+    phone.dataset.editing = String(on);
+    panel.classList.toggle('is-viewing', !on);
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.edMode === 'edit') === on)));
+    // Elements that are not buttons become reachable from the keyboard while editing.
+    targets.forEach((el) => {
+      if (el.matches('button, li')) return;
+      if (on) {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', `Змінити: ${SEC_TAG[el.dataset.edTarget as Sec]}`);
+      } else {
+        el.removeAttribute('tabindex');
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+      }
+    });
+    if (on) {
+      closeSheet();
+      show('catalog');
+    } else {
+      setSheetOpen(false);
+      if (!quiet) {
+        say('Збережено. Так бачать покупці');
+        // Saving finishes step 1 even with nothing changed: the default look is a valid shop too.
+        flag('style');
+      }
+    }
+  };
+
+  // In Редагування a tap on the shop selects, it never buys: catch it before the shop's own handlers.
+  screen.addEventListener(
+    'click',
+    (e) => {
+      if (!ed.editing) return;
+      const t = e.target as Element;
+      if (t.closest('.ed-bar, .ed-dock, [data-ed-sheet], .ds-chips')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const hit = t.closest<HTMLElement>('[data-ed-target]');
+      if (!hit) return;
+      ed.touched = true;
+      selectSec(hit.dataset.edTarget as Sec, hit);
+    },
+    true,
+  );
+  screen.addEventListener('keydown', (e) => {
+    const el = e.target as HTMLElement;
+    if (!ed.editing || !el.matches?.('[data-ed-target][role="button"]')) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    el.click();
+  });
+  dockBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      ed.touched = true;
+      selectSec(b.dataset.edDockSec as Sec);
+    }),
+  );
+  qa<HTMLButtonElement>('[data-ed-mode]').forEach((b) => b.addEventListener('click', () => setEditing(b.dataset.edMode === 'edit')));
+  q('[data-ed-done]').addEventListener('click', () => setSheetOpen(false));
+  q('[data-ed-save]').addEventListener('click', () => setEditing(!ed.editing));
+
+  // Header buttons (Кнопки в шапці): search and filters can be switched off.
+  const toggles = qa<HTMLButtonElement>('[data-ed-toggle]');
+  toggles.forEach((b) =>
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', String(on));
+      phone.dataset[b.dataset.edToggle!] = on ? 'on' : 'off';
+      flag('style');
+    }),
+  );
+  const resetToggles = () =>
+    toggles.forEach((b) => {
+      b.setAttribute('aria-checked', 'true');
+      phone.dataset[b.dataset.edToggle!] = 'on';
+    });
+
+  // The selection frame follows its element: through scrolling, template changes and resizes.
+  const placeSel = () => {
+    if (!ed.editing || phone.dataset.screen !== 'catalog') return sel.classList.remove('is-on');
+    if (!visible(ed.target)) ed.target = defaultTarget(ed.sec);
+    const el = ed.target;
+    if (!el) return sel.classList.remove('is-on');
+    const s = screen.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    let top = r.top;
+    let bottom = r.bottom;
+    if (catalogScreen.contains(el)) {
+      const c = catalogScreen.getBoundingClientRect();
+      top = Math.max(top, c.top);
+      bottom = Math.min(bottom, c.bottom);
+    }
+    if (bottom - top < 14) return sel.classList.remove('is-on');
+    const tag = SEC_TAG[(el.dataset.edTarget as Sec) ?? ed.sec];
+    if (selTag.textContent !== tag) selTag.textContent = tag;
+    // The tag sits above the frame, unless that would cover the bar above it: then inside (or under the promo bar).
+    const isPromo = el.dataset.edTarget === 'promo';
+    sel.classList.toggle('is-below', isPromo);
+    sel.classList.toggle('is-low', !isPromo && top - 24 < catalogScreen.getBoundingClientRect().top);
+    sel.style.transform = `translate(${r.left - s.left}px, ${top - s.top}px)`;
+    sel.style.width = `${r.width}px`;
+    sel.style.height = `${bottom - top}px`;
+    sel.style.borderRadius = getComputedStyle(el).borderRadius === '0px' ? '4px' : getComputedStyle(el).borderRadius;
+    sel.classList.add('is-on');
+  };
+
   /* ----- Reset ----- */
-  q('[data-demo-reset]').addEventListener('click', () => {
+  const reset = () => {
     Object.assign(look, DEFAULT_LOOK);
     lastPromoMode = look.promo;
     promoToggle.setAttribute('aria-checked', 'true');
@@ -600,47 +839,72 @@ export function initDemo() {
     renderPromo();
     statOrders.textContent = '0';
     statRevenue.textContent = fmt(0);
-    hint.hidden = false;
-    hintText.textContent = 'Додайте товар у кошик і оформіть замовлення';
+    stats.hidden = true;
     filter('all');
-    show('catalog');
+    resetToggles();
+    setEditing(true, true);
+    ed.touched = false;
+    selectSec('none', null, false);
+    catalogScreen.scrollTo({ top: 0 });
     resetFlags();
-  });
+    resetClock();
+  };
+  qa('[data-demo-reset]').forEach((b) => b.addEventListener('click', reset));
 
 
-  /* ----- Coach: a ring and a bubble on the next thing to press ----- */
-  // Visitors skim; the coach makes it obvious this is a working storefront, not a picture.
+  /* ----- Coach: a ring on the next thing to press, the words in the step's header ----- */
+  // Visitors skim; the coach makes it obvious this is a working storefront, not a picture. The
+  // instruction sits in the current column's header, so nothing floats over the controls; a bubble
+  // appears only when the target is off screen.
   const coach = q('[data-coach]');
   const coachText = q('[data-coach-text]');
   const coachRing = q('[data-coach-ring]');
+  const hints = qa('[data-step-hint]');
+  const setHint = (text: string) =>
+    hints.forEach((el) => {
+      const on = !!text && el.closest('.step-head')!.classList.contains('is-current');
+      const next = on ? text : el.dataset.idle!;
+      if (el.textContent !== next) el.textContent = next;
+    });
   let studioVisible = false;
   let lastTarget: HTMLElement | null = null;
   const nextStep = (): [HTMLElement | null, string] => {
     if (!flags.style) {
-      const pane = qa('[data-pane]').find((el) => !el.hidden);
+      if (!ed.editing) return [q<HTMLElement>('[data-ed-save]'), 'Поверніться до редагування'];
+      if (!ed.touched || (narrow.matches && !ed.sheetOpen))
+        return [defaultTarget('header') ?? defaultTarget('template'), narrow.matches ? 'Натисніть на шапку чи товар' : 'Натисніть на телефоні на шапку чи товар'];
+      const pane = sections.find((el) => !el.hidden);
+      if (ed.sec === 'header') return [nameInput, narrow.matches ? 'Впишіть назву у шторці' : 'Тепер оберіть тут: впишіть назву'];
       const option =
-        pane?.dataset.pane === 'tpl'
+        ed.sec === 'template'
           ? root.querySelector<HTMLElement>(`[data-set="template"]:not([data-value="${look.template}"])`)
-          : pane?.querySelector<HTMLElement>('[data-set][aria-checked="false"]');
-      return [option ?? null, 'Натисніть, щоб змінити вітрину'];
+          : pane?.querySelector<HTMLElement>('[data-set][aria-checked="false"], [data-ed-toggle]');
+      return [option ?? null, narrow.matches ? 'Оберіть варіант у шторці' : 'Тепер оберіть варіант тут'];
     }
     if (!flags.buy) {
+      if (ed.editing && ed.sheetOpen) return [q<HTMLElement>('[data-ed-done]'), 'Натисніть «Готово»'];
+      if (ed.editing)
+        return narrow.matches
+          ? [q<HTMLElement>('.ed-modes [data-ed-mode="view"]'), 'Натисніть «Перегляд», щоб замовити']
+          : [q<HTMLElement>('[data-ed-save]'), 'Збережіть, щоб замовити як клієнт'];
       if (sheet.classList.contains('is-open')) return [q<HTMLElement>('[data-sheet-add]'), 'Додайте в кошик'];
       const at = phone.dataset.screen;
       if (at === 'catalog')
         return state.cart.length
           ? [q<HTMLElement>('.ds-tab[data-tab-id="cart"]'), 'Відкрийте кошик']
-          : [root.querySelector<HTMLElement>('.ds-card:not([hidden]) .ds-add'), 'Тепер купіть товар: натисніть +'];
+          : [root.querySelector<HTMLElement>('.ds-card:not([hidden]) .ds-add'), 'Натисніть + на товарі'];
       if (at === 'cart')
         return state.cart.length
           ? [q<HTMLElement>('[data-cart-footer] [data-go="checkout"]'), 'Оформіть замовлення']
           : [q<HTMLElement>('.ds-tab[data-tab-id="catalog"]'), 'Поверніться в каталог'];
-      if (at === 'checkout') return [q<HTMLElement>('[data-pay-submit]'), 'Оберіть оплату й оплатіть'];
+      if (at === 'checkout') return [q<HTMLElement>('[data-pay-submit]'), 'Оберіть оплату й оформіть'];
+      if (at === 'done') return [null, 'Замовлення вже летить вам у бот'];
       return [null, ''];
     }
-    if (!flags.ship) return [root.querySelector<HTMLElement>('[data-ttn]:not(:disabled)'), 'Створіть ТТН для покупця'];
+    if (!flags.ship) return [root.querySelector<HTMLElement>('[data-ttn]:not(:disabled)'), 'Натисніть «Створити ТТН»'];
     return [null, ''];
   };
+  let glowing: HTMLElement | null = null;
   const hideCoach = () => {
     coach.classList.remove('is-on');
     coachRing.classList.remove('is-on');
@@ -648,42 +912,66 @@ export function initDemo() {
   const placeCoach = () => {
     if (!studioVisible) return;
     requestAnimationFrame(placeCoach);
+    placeSel();
+    // The guide's current move: 0 tap, 1 choose, 2 save, 3 all done (the shop is in Перегляд).
+    const at = !ed.editing && flags.style ? 3 : flags.style ? 2 : ed.touched ? 1 : 0;
+    if (guide.dataset.at !== String(at)) {
+      guide.dataset.at = String(at);
+      guideRows.forEach((li, i) => {
+        li.classList.toggle('is-done', i < at);
+        li.classList.toggle('is-now', i === at);
+      });
+    }
     const [el, text] = nextStep();
+    setHint(text);
+    // The control itself glows too, so the next tap is obvious even inside the busy phone screen.
+    if (el !== glowing) {
+      glowing?.classList.remove('is-coached');
+      el?.classList.add('is-coached');
+      glowing = el;
+    }
     if (!el) return hideCoach();
     const r = el.getBoundingClientRect();
     if (!r.width) return hideCoach();
     const off = r.top > innerHeight - 40 ? 'down' : r.bottom < 72 ? 'up' : '';
-    const label = off ? `${off === 'down' ? '↓' : '↑'} ${text}` : text;
-    if (el !== lastTarget || coachText.textContent !== label) {
+    if (el !== lastTarget) {
       lastTarget = el;
-      coachText.textContent = label;
       coachRing.style.borderRadius = getComputedStyle(el).borderRadius || '14px';
     }
-    const bw = coach.offsetWidth;
-    const bh = coach.offsetHeight;
-    // Off the page: pin the bubble to the edge it is on; a tap scrolls to the control.
+    // Off the page: a bubble pinned to the edge it is on; a tap scrolls to the control.
     if (off) {
+      const label = `${off === 'down' ? '↓' : '↑'} ${text}`;
+      if (coachText.textContent !== label) coachText.textContent = label;
       coach.dataset.side = 'edge';
-      coach.style.transform = `translate(${(innerWidth - bw) / 2}px, ${off === 'down' ? innerHeight - bh - 104 : 84}px)`;
+      coach.style.transform = `translate(${(innerWidth - coach.offsetWidth) / 2}px, ${off === 'down' ? innerHeight - coach.offsetHeight - 104 : 84}px)`;
       coach.classList.add('is-on');
       coachRing.classList.remove('is-on');
       return;
     }
-    // On the page but scrolled out of the phone's own screen: nothing sensible to point at.
+    // On the page but scrolled out of the phone's own screen: nothing sensible to ring.
     if (screen.contains(el)) {
       const box = screen.getBoundingClientRect();
-      if (r.top > box.bottom - r.height / 2 || r.bottom < box.top + r.height / 2) return hideCoach();
+      if (r.top > box.bottom - r.height / 2 || r.bottom < box.top + r.height / 2) {
+        coach.classList.remove('is-on');
+        return coachRing.classList.remove('is-on');
+      }
     }
     coachRing.style.width = `${r.width + 10}px`;
     coachRing.style.height = `${r.height + 10}px`;
     coachRing.style.transform = `translate(${r.left - 5}px, ${r.top - 5}px)`;
-    const x = Math.min(Math.max(12, r.left + r.width / 2 - 30), innerWidth - bw - 12);
-    const above = r.top - bh - 16 > 72;
-    coach.dataset.side = above ? 'above' : 'below';
-    coach.style.transform = `translate(${x}px, ${above ? r.top - bh - 14 : r.bottom + 14}px)`;
-    coach.style.setProperty('--arrow-x', `${Math.min(Math.max(18, r.left + r.width / 2 - x), bw - 18)}px`);
-    coach.classList.add('is-on');
     coachRing.classList.add('is-on');
+    // The words go right next to the control: under it, or over it when there is no room below.
+    if (coachText.textContent !== text) coachText.textContent = text;
+    coach.dataset.side = 'near';
+    const w = coach.offsetWidth;
+    const h = coach.offsetHeight;
+    const below = r.bottom + 14 + h < innerHeight - 90;
+    coach.dataset.place = below ? 'below' : 'above';
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    const y = below ? r.bottom + 12 : r.top - h - 12;
+    coach.style.setProperty('--tip-x', `${Math.min(Math.max(14, r.left + r.width / 2 - x), w - 14)}px`);
+    coach.style.transform = `translate(${x}px, ${y}px)`;
+    coach.classList.add('is-on');
   };
   coach.addEventListener('click', () => {
     if (coach.dataset.side === 'edge') lastTarget?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
@@ -696,7 +984,7 @@ export function initDemo() {
       if (!studioVisible) hideCoach();
     },
     { threshold: 0.12 },
-  ).observe(q('.studio-grid'));
+  ).observe(studio);
 
   applyName();
   applyLook();
@@ -704,6 +992,10 @@ export function initDemo() {
   updateBadge();
   renderCart();
   markCurrent();
+  resetToggles();
+  placeSheet();
+  setEditing(true, true);
+  selectSec('none', null, false);
   // Font samples in the panel use the stacks they describe.
   qa('[data-font-sample]').forEach((el) => (el.style.fontFamily = FONT_STACKS[el.dataset.fontSample!]));
 }

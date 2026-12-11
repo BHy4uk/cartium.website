@@ -2,7 +2,7 @@
 import QRCode from 'qrcode';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { BOT_HANDLE, SIGNUP_URL, CHANNEL_URL, TRIAL_DAYS } from '../config';
+import { BOT_HANDLE, SIGNUP_URL, CHANNEL_URL, SUPPORT_HANDLE, SUPPORT_URL, TRIAL_DAYS } from '../config';
 
 // Desktop visitors usually have Telegram on their phone: give them a code to scan.
 const qr = await QRCode.toString(SIGNUP_URL, {
@@ -12,24 +12,39 @@ const qr = await QRCode.toString(SIGNUP_URL, {
   color: { dark: '#0a0a0b', light: '#ffffff' },
 });
 const qrSvg = qr.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+
+// The last doubts, answered next to the button (each one is covered in the FAQ).
+const points = ['Без програміста і сайту', '0% з продажів', 'Картка на старті не потрібна', 'Дані зберігаються, навіть якщо зробите паузу'];
 ---
-<section class="final" aria-labelledby="final-title">
+<section class="final" id="start" aria-labelledby="final-title">
   <div class="container">
     <div class="final-panel stage" data-final>
+      <div class="aura final-aura" data-final-aura aria-hidden="true"></div>
       <div class="final-mark" aria-hidden="true"><Logo wordmark={false} /></div>
       <div class="final-copy">
         <h2 id="final-title" class="display h2"><span class="chrome-text">Запустіть магазин сьогодні ввечері</span></h2>
         <p class="final-lead">
-          Відкрийте бота, натисніть «Створити мій магазин» і через кілька хвилин отримаєте свою адмінку. {TRIAL_DAYS} днів безкоштовно.
+          Відкрийте бота і натисніть «Створити мій магазин». {TRIAL_DAYS} днів безкоштовно.
         </p>
+        <ul class="final-points">
+          {points.map((p) => (
+            <li><Icon name="check" /> {p}</li>
+          ))}
+        </ul>
         <div class="final-ctas">
           <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
             Створити магазин
             <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
           </a>
-          <a class="btn btn-ghost final-ghost" href={CHANNEL_URL} target="_blank" rel="noopener">
-            <Icon name="megaphone" /> Канал Cartium
-          </a>
+          {CHANNEL_URL ? (
+            <a class="btn btn-ghost final-ghost" href={CHANNEL_URL} target="_blank" rel="noopener">
+              <Icon name="megaphone" /> Канал Cartium
+            </a>
+          ) : (
+            <a class="btn btn-ghost final-ghost" href={SUPPORT_URL} target="_blank" rel="noopener">
+              <Icon name="telegram-logo" /> Написати @{SUPPORT_HANDLE}
+            </a>
+          )}
         </div>
       </div>
       <div class="final-qr">
@@ -56,12 +71,20 @@ const qrSvg = qr.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
     border-radius: calc(var(--r-card) + 12px);
     border: 1px solid transparent;
     background:
-      radial-gradient(80% 120% at 0% 0%, rgba(255, 255, 255, 0.13), transparent 60%) padding-box,
+      radial-gradient(80% 120% at 0% 0%, rgba(255, 255, 255, 0.1), transparent 60%) padding-box,
       linear-gradient(var(--stage-bg), var(--stage-bg)) padding-box,
       var(--chrome-border) border-box;
     color: var(--ink);
     overflow: hidden;
     isolation: isolate;
+  }
+  /* The closing light sits behind the QR code: the one thing left to do is scan or tap. */
+  .final-aura {
+    z-index: -1;
+    right: -12%;
+    top: -30%;
+    width: 72%;
+    aspect-ratio: 1.2 / 1;
   }
   .final-mark {
     position: absolute;
@@ -92,6 +115,23 @@ const qrSvg = qr.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
     color: var(--muted);
     font-size: clamp(1.05rem, 1rem + 0.3vw, 1.22rem);
     max-width: 34em;
+  }
+  .final-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    font-weight: 500;
+  }
+  .final-points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .final-points :global(.icon) {
+    color: var(--muted);
+    font-size: 1.05rem;
   }
   .final-ctas {
     display: flex;

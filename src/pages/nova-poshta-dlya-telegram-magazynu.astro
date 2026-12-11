@@ -1,0 +1,98 @@
+---
+import Page from '../layouts/Page.astro';
+import Phone from '../components/Phone.astro';
+import Icon from '../components/Icon.astro';
+import { DOCS_LINKS, PLANS } from '../config';
+import { href } from '../lib/site';
+import orderTtn from '../assets/shots/order-ttn.png';
+
+const title = 'Нова пошта для Telegram-магазину: ТТН із замовлення | Cartium';
+const description =
+  'Створюйте ТТН Нової пошти прямо із замовлення в Telegram, без копіювання адрес. Відділення, поштомати, накладений платіж.';
+const pro = PLANS.find((p) => p.id === 'pro')!;
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Нова пошта', path: '/nova-poshta-dlya-telegram-magazynu/' }]}
+  eyebrow="Нова пошта в Telegram"
+  h1="ТТН Нової пошти прямо із замовлення в Telegram"
+  lead="Покупець сам обирає місто і відділення під час оформлення. Вам лишається натиснути «Створити ТТН» у картці замовлення, без кабінету перевізника і без копіювання ПІБ та телефонів."
+  ctaLocation="nova_poshta_page"
+>
+  <section class="block container" aria-labelledby="n1">
+    <div class="block-head">
+      <h2 id="n1">Як це виглядає</h2>
+    </div>
+    <div class="prose">
+      <ol>
+        <li>Покупець оформлює замовлення в два кроки: <strong>Доставка</strong> (контакти, служба, відділення або поштомат) і <strong>Оплата</strong>.</li>
+        <li>Вам приходить сповіщення в боті, а замовлення з'являється в списку.</li>
+        <li>У картці замовлення ви натискаєте <strong>Створити ТТН</strong>: накладна створюється з даних покупця і ваших даних відправника.</li>
+        <li>Номер ТТН лишається в замовленні: статус можна оновити і відстежити посилку там само.</li>
+      </ol>
+      <figure class="shot">
+        <Phone src={orderTtn} alt="Картка замовлення демо-магазину зі створеною ТТН Нової пошти" width={300} sizes="300px" />
+        <figcaption>Картка замовлення демо-магазину зі створеною ТТН.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="n2">
+    <div class="block-head">
+      <h2 id="n2">Що потрібно</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li><strong>Бізнес-кабінет Нової пошти</strong> (договір з перевізником): у ньому створюється API ключ.</li>
+        <li>Активна послуга <strong>«Інтернет-торгівля»</strong> в кабінеті, інакше накладні через API можуть не створюватися.</li>
+        <li><strong>Тариф Pro</strong> (${pro.monthly} на місяць) або Business. У 14 днів пробного періоду діє Pro, тож Нову пошту можна підключити одразу.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="n3">
+    <div class="block-head">
+      <h2 id="n3">Підключення за п'ять хвилин</h2>
+    </div>
+    <div class="prose">
+      <ol>
+        <li>У бізнес-кабінеті Нової пошти: <strong>Налаштування → Безпека → Мої ключі API → Створити ключ</strong>.</li>
+        <li>У магазині: <strong>Керування → Налаштування → Доставка → Нова пошта → Підключити Нову пошту</strong>.</li>
+        <li>Вставте ключ: система одразу перевірить його в Нової пошти.</li>
+        <li>Оберіть місто і точку відправлення зі списку, введіть ПІБ і телефон відправника.</li>
+        <li>Натисніть <strong>Зберегти підключення</strong> і перевірте створення ТТН на тестовому замовленні.</li>
+      </ol>
+      <p>
+        У ключа є термін дії: коли він спливає, ТТН перестають створюватися. Продовжіть ключ у кабінеті Нової
+        пошти або вставте новий. Детально з екранами:{" "}
+        <a href={DOCS_LINKS.novaPoshta} target="_blank" rel="noopener">інструкція з підключення Нової пошти</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="n4">
+    <div class="block-head">
+      <h2 id="n4">Післяплата теж працює</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Якщо покупець не хоче платити наперед, увімкніть післяплату в налаштуваннях оплат. Тоді він оплачує
+        замовлення при отриманні у відділенні. Зручно тримати обидва варіанти: онлайн-оплату для тих, хто готовий
+        платити одразу, і післяплату для тих, хто сумнівається.
+      </p>
+      <p><a href={href('/oplata-v-telegram/')}>Усі способи оплати в Telegram-магазині</a></p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="n5">
+    <div class="block-head">
+      <h2 id="n5">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/oplata-v-telegram/')}>Оплата в Telegram-магазині <Icon name="arrow-right" /></a>
+      <a href={href('/telegram-bot-dlya-magazynu/')}>Telegram-бот для магазину <Icon name="arrow-right" /></a>
+      <a href={href('/#demo')}>Спробувати демо: замовлення до ТТН <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

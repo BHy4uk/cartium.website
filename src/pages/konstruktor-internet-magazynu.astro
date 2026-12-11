@@ -1,0 +1,108 @@
+---
+import Page from '../layouts/Page.astro';
+import Phone from '../components/Phone.astro';
+import Icon from '../components/Icon.astro';
+import { PLANS, TRIAL_DAYS } from '../config';
+import { href } from '../lib/site';
+import appearance from '../assets/shots/appearance.webp';
+import orders from '../assets/shots/orders-list.png';
+
+const title = 'Конструктор інтернет-магазину в Telegram | Cartium';
+const description = `Конструктор магазину, який збирається в Telegram-боті: шаблони вітрини, каталог, оплата і Нова пошта без коду. ${TRIAL_DAYS} днів безкоштовно, без відсотка з продажів.`;
+const basic = PLANS.find((p) => p.id === 'basic')!;
+
+const blocks = [
+  { t: 'Вітрина', d: 'Шаблон, шрифт, кольори, фон, банер і біжучий рядок. Зміни видно одразу на телефоні.' },
+  { t: 'Каталог', d: 'Категорії й підкатегорії, фото, варіанти розмірів і кольорів, імпорт з CSV або XLSX.' },
+  { t: 'Оплата', d: 'LiqPay, plata by mono, Stripe, PayPal, реквізити, посилання на оплату, післяплата.' },
+  { t: 'Доставка', d: 'Нова пошта: відділення, поштомати, ТТН із картки замовлення (тариф Pro).' },
+  { t: 'Замовлення', d: 'Статуси, сповіщення в боті, історія покупця.' },
+  { t: 'Повторні продажі', d: 'Промокоди, розсилки, нагадування про кошик, сегменти клієнтів (тариф Pro).' },
+];
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Конструктор магазину', path: '/konstruktor-internet-magazynu/' }]}
+  eyebrow="Конструктор інтернет-магазину"
+  h1="Конструктор інтернет-магазину, який працює в Telegram"
+  lead="Ви збираєте магазин з готових блоків, як у конструкторі сайтів, тільки без домену і хостингу. Покупці відкривають його у вашому Telegram-боті."
+  ctaLocation="builder_page"
+>
+  <section class="block container" aria-labelledby="kb1">
+    <div class="block-head">
+      <h2 id="kb1">З чого складається магазин</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        {blocks.map((b) => (
+          <li><strong>{b.t}.</strong> {b.d}</li>
+        ))}
+      </ul>
+      <figure class="shot">
+        <Phone src={appearance} alt="Редактор вигляду вітрини: шаблон, шрифт, кольори, фон" width={280} sizes="280px" />
+        <figcaption>Розділ «Вигляд»: вітрина налаштовується з телефона.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="kb2">
+    <div class="block-head">
+      <h2 id="kb2">Чим відрізняється від конструктора сайтів</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Звичайний конструктор дає сайт: його треба підключити до домену, наповнити і привести туди відвідувачів.
+        Для продавця з Instagram це ще один крок між покупцем і замовленням.
+      </p>
+      <p>
+        Магазин у Telegram відкривається там, де покупець уже з вами спілкується. Він не реєструється, не вводить
+        пароль і не шукає ваш сайт: натискає кнопку <strong>🛍 Магазин</strong> у боті й одразу бачить каталог.
+      </p>
+      <p>
+        Якщо у вас уже є сайт, його не треба закривати. Магазин у Telegram стане ще одним каналом для тих, хто
+        приходить з Instagram і Telegram.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="kb3">
+    <div class="block-head">
+      <h2 id="kb3">Керування з телефона</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Швидкі дії, як-от прийняти замовлення чи змінити статус, робляться кнопками в боті. Каталог, вигляд і
+        налаштування зручніше вести у WebApp, який теж відкривається в Telegram.
+      </p>
+      <figure class="shot">
+        <Phone src={orders} alt="Список замовлень у панелі керування Cartium" width={280} sizes="280px" />
+        <figcaption>Замовлення демо-магазину в панелі керування.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="kb4">
+    <div class="block-head">
+      <h2 id="kb4">Ціна</h2>
+    </div>
+    <div class="prose">
+      <p>
+        {TRIAL_DAYS} днів безкоштовно, без картки. Далі від ${basic.monthly} на місяць, фіксовано і без відсотка з
+        продажів.
+      </p>
+      <p><a href={href('/#pricing')}>Порівняти тарифи</a></p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="kb5">
+    <div class="block-head">
+      <h2 id="kb5">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/internet-magazyn-bez-saitu/')}>Інтернет-магазин без сайту <Icon name="arrow-right" /></a>
+      <a href={href('/telegram-bot-dlya-magazynu/')}>Telegram-бот для магазину без програміста <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

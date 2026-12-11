@@ -1,0 +1,111 @@
+---
+import Page from '../layouts/Page.astro';
+import Phone from '../components/Phone.astro';
+import Icon from '../components/Icon.astro';
+import { PLANS, TRIAL_DAYS } from '../config';
+import { href } from '../lib/site';
+import catalog from '../assets/shots/shell-catalog.png';
+
+const title = 'Інтернет-магазин без сайту в Telegram | Cartium';
+const description = `Запустіть інтернет-магазин без сайту, домену і програміста: каталог, кошик, оплата карткою і Нова пошта у вашому Telegram-боті. ${TRIAL_DAYS} днів безкоштовно.`;
+const basic = PLANS.find((p) => p.id === 'basic')!;
+
+const rows = [
+  { what: 'Домен і хостинг', site: 'Купувати й продовжувати щороку', tg: 'Не потрібні: магазин живе у вашому боті' },
+  { what: 'Дизайн', site: 'Шаблон або дизайнер, окремо для телефона', tg: 'Готові шаблони, зроблені під телефон' },
+  { what: 'Де покупець', site: 'Треба привести на сайт з Instagram чи реклами', tg: 'У Telegram, де він уже з вами переписується' },
+  { what: 'Реєстрація покупця', site: 'Часто потрібна', tg: 'Не потрібна: Telegram уже знає, хто це' },
+  { what: 'Оплата і доставка', site: 'Модулі й налаштування', tg: 'LiqPay, mono, Stripe, PayPal, Нова пошта в налаштуваннях' },
+  { what: 'Керування', site: 'Адмінка в браузері', tg: 'Кнопки в Telegram і WebApp з телефона' },
+];
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Магазин без сайту', path: '/internet-magazyn-bez-saitu/' }]}
+  eyebrow="Інтернет-магазин без сайту"
+  h1="Інтернет-магазин без сайту, домену і програміста"
+  lead="Якщо ви продаєте в Instagram чи Telegram, окремий сайт не обов'язковий. Каталог, кошик, оплата і доставка можуть працювати прямо у вашому Telegram-боті, а запуск займає вечір."
+  ctaLocation="no_site_page"
+>
+  <section class="block container" aria-labelledby="ns1">
+    <div class="block-head">
+      <h2 id="ns1">Навіщо магазин, якщо є директ</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Поки замовлень кілька на тиждень, переписки вистачає. Далі кожне замовлення перетворюється на десяток
+        повідомлень: ціна, розмір, наявність, реквізити, скріншот оплати, ПІБ і відділення. Покупці чекають
+        відповіді, а ви вручну переносите дані в таблицю і на сайт Нової пошти.
+      </p>
+      <p>
+        Магазин знімає цю рутину: покупець сам обирає товар і розмір, оплачує і вказує доставку, а вам приходить
+        готове замовлення.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ns2">
+    <div class="block-head">
+      <h2 id="ns2">Сайт чи магазин у Telegram</h2>
+      <p class="body-muted">Обидва варіанти робочі. Різниця в тому, скільки треба налаштувати і де ваш покупець.</p>
+    </div>
+    <div class="prose">
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">Власний сайт</th><th scope="col">Магазин у Telegram</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr><td><strong>{r.what}</strong></td><td>{r.site}</td><td>{r.tg}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Сайт виграє, коли основний трафік іде з пошуку Google і реклами на сайт. Магазин у Telegram виграє, коли
+        покупці приходять з Instagram, Telegram-каналу і від знайомих: їм не треба нікуди переходити.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ns3">
+    <div class="block-head">
+      <h2 id="ns3">Що отримує покупець</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Каталог з фото, категоріями, пошуком і розмірами, а не список товарів у повідомленнях.</li>
+        <li>Кошик і оформлення у два кроки: доставка й оплата.</li>
+        <li>Оплату карткою, Apple Pay чи Google Pay або післяплату.</li>
+        <li>Статус замовлення і номер ТТН у тому ж чаті.</li>
+      </ul>
+      <figure class="shot">
+        <Phone src={catalog} alt="Вітрина демо-магазину в Telegram з категоріями і товарами" width={300} sizes="300px" />
+        <figcaption>Вітрина демо-магазину Cartium у Telegram.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ns4">
+    <div class="block-head">
+      <h2 id="ns4">Скільки коштує запуск</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Без вкладень на старті: перші {TRIAL_DAYS} днів безкоштовно, картка не потрібна. Далі тариф від
+        ${basic.monthly} на місяць без відсотка з продажів. Домен, хостинг і розробник не потрібні. Комісію за
+        онлайн-оплату бере ваш банк чи платіжний сервіс за своїми умовами.
+      </p>
+      <p><a href={href('/#pricing')}>Порівняти тарифи</a></p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="ns5">
+    <div class="block-head">
+      <h2 id="ns5">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/konstruktor-internet-magazynu/')}>Конструктор інтернет-магазину в Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-prodavaty-v-instagram/')}>Як продавати в Instagram без хаосу в директі <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

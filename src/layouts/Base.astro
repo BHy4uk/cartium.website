@@ -3,35 +3,87 @@ import '../styles/global.css';
 // The hero headline is set in Bold; SemiBold is only needed below the fold.
 import fontDisplay from '../assets/fonts/FixelDisplay-Bold.woff2?url';
 import fontText from '../assets/fonts/FixelText-Regular.woff2?url';
-import { BOT_URL, PLANS, TRIAL_DAYS } from '../config';
+import { SUPPORT_URL, BOT_URL, DOCS_URL } from '../config';
+import { href } from '../lib/site';
+import Consent from '../components/Consent.astro';
+
+const analytics = Boolean(import.meta.env.PUBLIC_GTM_ID);
+
+export type Crumb = { name: string; path: string };
 
 interface Props {
   title: string;
   description: string;
+  /** Keep the page out of the index (the 404 page). */
+  noindex?: boolean;
+  /** Breadcrumbs after the home page, for BreadcrumbList. */
+  breadcrumbs?: Crumb[];
+  /** Page-specific JSON-LD nodes, merged into the site graph. */
+  schema?: Record<string, unknown>[];
+  ogImageAlt?: string;
 }
-const { title, description } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(`${base}/og.png`, Astro.site);
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Cartium',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Telegram',
+const {
+  title,
   description,
-  url: canonical.href,
-  inLanguage: 'uk',
-  offers: PLANS.map((p) => ({
-    '@type': 'Offer',
-    name: p.name,
-    price: p.monthly,
-    priceCurrency: 'USD',
-    description: `${p.tagline}. ${TRIAL_DAYS} днів безкоштовно.`,
-    url: BOT_URL,
-  })),
-};
+  noindex = false,
+  breadcrumbs,
+  schema = [],
+  ogImageAlt = 'Cartium: магазин у Telegram з каталогом, оплатою і Новою поштою',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const site = Astro.site!;
+const abs = (path: string) => new URL(href(path), site).href;
+const canonical = new URL(Astro.url.pathname, site);
+const ogImage = new URL(`${base}/og.png`, site);
+const home = abs('/');
+
+// One graph for every page: who publishes the site, the site itself, this page, and its crumbs.
+// Only facts from config.ts and BRIEF: no ratings, reviews, awards or customer counts.
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${home}#org`,
+    name: 'Cartium',
+    url: home,
+    logo: { '@type': 'ImageObject', url: abs('/apple-touch-icon.png'), width: 180, height: 180 },
+    sameAs: [BOT_URL, DOCS_URL],
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SUPPORT_URL, availableLanguage: ['uk'] },
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    name: 'Cartium',
+    url: home,
+    inLanguage: 'uk',
+    publisher: { '@id': `${home}#org` },
+  },
+  {
+    '@type': 'WebPage',
+    '@id': `${canonical.href}#webpage`,
+    url: canonical.href,
+    name: title,
+    description,
+    inLanguage: 'uk',
+    isPartOf: { '@id': `${home}#website` },
+    ...(breadcrumbs ? { breadcrumb: { '@id': `${canonical.href}#breadcrumbs` } } : {}),
+  },
+  ...(breadcrumbs
+    ? [
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${canonical.href}#breadcrumbs`,
+          itemListElement: [{ name: 'Cartium', path: '/' }, ...breadcrumbs].map((c, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: c.name,
+            item: abs(c.path),
+          })),
+        },
+      ]
+    : []),
+  ...schema,
+];
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
 <!doctype html>
 <html lang="uk">
@@ -40,17 +92,21 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#f4f4f5" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Theme before first paint: the visitor's choice, else the system setting. -->
+    <!-- Before first paint: the theme (the visitor's choice, else light), and a reload always starts
+         at the top of the page rather than where the browser left it. -->
     <script is:inline>
       (function () {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
         var stored = null;
         try {
-          stored = localStorage.getItem('cartium-theme');
+          stored = localStorage.getItem('cartium-theme-v2');
         } catch (e) {}
-        var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = stored === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.querySelector('meta[name="theme-color"]').content = dark ? '#111113' : '#f4f4f5';
       })();
@@ -59,6 +115,7 @@ const jsonLd = {
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}/favicon.ico`} sizes="any" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <link rel="manifest" href={`${base}/site.webmanifest`} />
     <link rel="preload" href={fontDisplay} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fontText} as="font" type="font/woff2" crossorigin />
 
@@ -71,12 +128,22 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <a class="skip-link" href="#main">Перейти до змісту</a>
     <slot />
+    {analytics && <Consent />}
+    {analytics && (
+      <script>
+        import '../scripts/analytics';
+      </script>
+    )}
   </body>
 </html>

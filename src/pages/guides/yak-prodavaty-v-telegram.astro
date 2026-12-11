@@ -1,0 +1,104 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { href } from '../../lib/site';
+import { articleSchema } from '../../lib/article';
+
+const path = '/guides/yak-prodavaty-v-telegram/';
+const title = 'Як продавати в Telegram: канал, чат і магазин';
+const description =
+  'Три способи продавати товари в Telegram: канал з каталогом, продажі в особистих і магазин у боті. Що обрати, як приймати оплату і де брати покупців.';
+const article = articleSchema(Astro.site!, path, 'Як продавати в Telegram', description, '2026-12-09', '2026-12-09');
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Гайди', path: '/guides/' },
+    { name: 'Як продавати в Telegram', path },
+  ]}
+  schema={[article]}
+  eyebrow="Гайд · 6 хвилин читання"
+  h1="Як продавати в Telegram"
+  lead="Telegram підходить для продажів, бо покупці вже там: читають канали, пишуть знайомим, отримують сповіщення. Розбираємо три робочі формати і коли який обрати."
+  ctaLocation="guide_telegram"
+>
+  <section class="block container" aria-labelledby="tg1">
+    <div class="block-head">
+      <h2 id="tg1">Три формати продажів</h2>
+    </div>
+    <div class="prose">
+      <h3>Канал з товарами</h3>
+      <p>
+        Пости з фото і ціною, замовлення в особистих повідомленнях. Безкоштовно і швидко, але кожне замовлення
+        оформлюється вручну, а старі товари губляться в стрічці.
+      </p>
+      <h3>Чат або група</h3>
+      <p>
+        Підходить для спільнот і повторних покупок: питання, відгуки, анонси. Для каталогу незручно, бо
+        повідомлення перемішуються.
+      </p>
+      <h3>Магазин у боті</h3>
+      <p>
+        Бот відкриває вітрину з каталогом, кошиком і оплатою прямо в Telegram. Покупець оформлює замовлення сам, а
+        ви отримуєте готове замовлення зі статусом оплати. Канал при цьому лишається: у постах стоїть посилання на
+        товар у магазині.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="tg2">
+    <div class="block-head">
+      <h2 id="tg2">Що обрати</h2>
+    </div>
+    <div class="prose">
+      <table>
+        <thead><tr><th scope="col">Ситуація</th><th scope="col">Формат</th></tr></thead>
+        <tbody>
+          <tr><td>Кілька замовлень на тиждень, пробуєте нішу</td><td>Канал і особисті</td></tr>
+          <tr><td>Замовлення щодня, відповідати вже не встигаєте</td><td>Магазин у боті + канал</td></tr>
+          <tr><td>Постійні покупці, важливе спілкування</td><td>Магазин у боті + чат</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="tg3">
+    <div class="block-head">
+      <h2 id="tg3">Як приймати оплату</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Переказ на картку і скріншот чека працюють, поки замовлень мало: кожен платіж доводиться звіряти вручну.
+        Надійніше онлайн-оплата через еквайринг (LiqPay, plata by mono, Stripe, PayPal): гроші йдуть на ваш рахунок,
+        а замовлення саме стає оплаченим. Детально: <a href={href('/oplata-v-telegram/')}>оплата в Telegram-магазині</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="tg4">
+    <div class="block-head">
+      <h2 id="tg4">Де брати покупців</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Посилання на бота в шапці Instagram і в сторіс.</li>
+        <li>Закріплений пост у власному каналі з посиланням на магазин.</li>
+        <li>Реклама в тематичних каналах вашої ніші: домовляйтеся про пост з прямим посиланням на товар.</li>
+        <li>QR-код на пакуванні: повторне замовлення в один дотик.</li>
+        <li>Розсилка й промокоди тим, хто вже купував.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="tg5">
+    <div class="block-head">
+      <h2 id="tg5">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/telegram-bot-dlya-magazynu/')}>Telegram-бот для магазину без програміста <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-prodavaty-v-instagram/')}>Як продавати в Instagram <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

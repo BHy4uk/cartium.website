@@ -1,6 +1,10 @@
 ---
 import Logo from './Logo.astro';
-import { BOT_HANDLE, BOT_URL, CHANNEL_URL, DOCS_LINKS, DOCS_URL, LEGAL_LINKS } from '../config';
+import { SUPPORT_HANDLE, SUPPORT_URL, CHANNEL_URL, DOCS_LINKS, DOCS_URL, LEGAL_LINKS } from '../config';
+import { href, SELLER_PAGES, GUIDES, GUIDES_INDEX } from '../lib/site';
+
+const isHome = Astro.url.pathname === href('/');
+const to = (hash: string) => (isHome ? hash : href(`/${hash}`));
 
 const year = new Date().getFullYear();
 type FooterLink = { href: string; label: string; ext?: boolean };
@@ -8,27 +12,40 @@ const cols: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Продукт',
     links: [
-      { href: '#demo', label: 'Демо-магазин' },
-      { href: '#how', label: 'Запуск' },
-      { href: '#features', label: 'Можливості' },
-      { href: '#pricing', label: 'Тарифи' },
-      { href: '#faq', label: 'Питання' },
+      { href: to('#demo'), label: 'Демо-магазин' },
+      { href: to('#how'), label: 'Запуск' },
+      { href: to('#features'), label: 'Можливості' },
+      { href: to('#pricing'), label: 'Тарифи' },
+      { href: to('#faq'), label: 'Питання' },
     ],
   },
   {
-    title: 'Власникам',
+    title: 'Продавцям',
     links: [
-      { href: DOCS_URL, label: 'Документація', ext: true },
+      ...SELLER_PAGES.map((p) => ({ href: href(p.path), label: p.label })),
+    ],
+  },
+  {
+    title: 'Гайди',
+    links: [
+      ...GUIDES.map((p) => ({ href: href(p.path), label: p.label })),
+      { href: href(GUIDES_INDEX.path), label: 'Усі гайди' },
+    ],
+  },
+  {
+    title: 'Документація',
+    links: [
+      { href: DOCS_URL, label: 'Інструкція власника', ext: true },
       { href: DOCS_LINKS.launch, label: 'Чекліст запуску', ext: true },
       { href: DOCS_LINKS.payments, label: 'Підключення оплат', ext: true },
-      { href: DOCS_LINKS.novaPoshta, label: 'Нова пошта', ext: true },
+      { href: DOCS_LINKS.novaPoshta, label: 'Підключення Нової пошти', ext: true },
     ],
   },
   {
     title: 'Звʼязок',
     links: [
-      { href: BOT_URL, label: `@${BOT_HANDLE}`, ext: true },
-      { href: CHANNEL_URL, label: 'Канал Cartium', ext: true },
+      { href: SUPPORT_URL, label: `@${SUPPORT_HANDLE}`, ext: true },
+      ...(CHANNEL_URL ? [{ href: CHANNEL_URL, label: 'Канал Cartium', ext: true }] : []),
     ],
   },
   {
@@ -64,6 +81,7 @@ const cols: { title: string; links: FooterLink[] }[] = [
     </div>
     <div class="footer-bottom">
       <p>© {year} Cartium</p>
+      {import.meta.env.PUBLIC_GTM_ID && <p><a href="#" data-consent-open>Налаштування cookie</a></p>}
       <p>Telegram є торговою маркою Telegram FZ-LLC. Cartium не повʼязаний з Telegram.</p>
     </div>
   </div>
@@ -90,8 +108,8 @@ const cols: { title: string; links: FooterLink[] }[] = [
   }
   .footer-cols {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 32px;
   }
   .footer-title {
     font-weight: 600;
@@ -102,12 +120,19 @@ const cols: { title: string; links: FooterLink[] }[] = [
     gap: 8px;
   }
   .footer-col a {
+    padding-bottom: 2px;
     color: var(--muted);
     font-size: 0.95rem;
-    transition: color 0.2s var(--ease-out);
+    background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0 1px;
+    transition:
+      color 0.2s var(--ease-out),
+      background-size 0.45s var(--ease-out);
   }
+  /* A hairline grows in from the left and leaves to the right. */
   .footer-col a:hover {
     color: var(--ink);
+    background-size: 100% 1px;
+    background-position-x: left;
   }
   .footer-bottom {
     display: flex;
