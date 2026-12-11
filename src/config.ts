@@ -7,8 +7,13 @@ export const BOT_URL = `https://t.me/${BOT_HANDLE}`;
 // so a visitor lands on step 1 instead of the bot's start menu.
 export const SIGNUP_URL = `${BOT_URL}?start=connect`;
 
-// TODO: replace with the Cartium Telegram channel link.
-export const CHANNEL_URL = 'https://t.me/your_cartium_channel';
+// Support is a person's account, not the bot: the signup bot does not answer free-text questions.
+export const SUPPORT_HANDLE = 'cartium_support';
+export const SUPPORT_URL = `https://t.me/${SUPPORT_HANDLE}`;
+
+// The Cartium Telegram channel. Empty until it exists: the page then hides the channel links
+// (FinalCta shows the support account in its place) instead of linking to a placeholder.
+export const CHANNEL_URL = '';
 
 const DOCS = 'https://docs.cartium.store';
 export const DOCS_URL = `${DOCS}/`;
@@ -50,7 +55,7 @@ export const PLANS: Plan[] = [
     yearly: 96,
     features: [
       'Каталог, кошик і замовлення в Telegram',
-      'LiqPay, plata by mono, реквізити, посилання, післяплата',
+      'LiqPay, plata by mono, Stripe, PayPal, реквізити, посилання, післяплата',
       'Керування в боті та у WebApp',
       'AI-асистент фото: 20 кредитів на місяць',
       '1 шаблон магазину, 1 адміністратор',

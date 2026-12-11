@@ -1,0 +1,124 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { TRIAL_DAYS } from '../../config';
+import { href } from '../../lib/site';
+import { articleSchema } from '../../lib/article';
+
+const path = '/guides/yak-pochaty-prodavaty-onlain/';
+const title = 'Як почати продавати онлайн: 5 кроків для малого бізнесу';
+const description =
+  'Як почати продавати товари в інтернеті з нуля: що продавати, де продавати, як приймати оплату і відправляти замовлення. Покроково, без великих вкладень.';
+const article = articleSchema(Astro.site!, path, 'Як почати продавати онлайн', description, '2026-12-09', '2026-12-09');
+
+const channels = [
+  { c: 'Маркетплейс (Prom, Rozetka, OLX)', plus: 'Покупці вже є на майданчику', minus: 'Комісія з продажу, поруч конкуренти' },
+  { c: 'Instagram', plus: 'Добре показує товар, легко почати', minus: 'Замовлення збираються вручну в директі' },
+  { c: 'Telegram', plus: 'Покупці поруч, сповіщення доходять', minus: 'Без магазину ті самі ручні замовлення' },
+  { c: 'Власний сайт', plus: 'Повний контроль, трафік з Google', minus: 'Домен, налаштування, підтримка' },
+];
+---
+<Page
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Гайди', path: '/guides/' },
+    { name: 'Як почати продавати онлайн', path },
+  ]}
+  schema={[article]}
+  eyebrow="Гайд · 8 хвилин читання"
+  h1="Як почати продавати онлайн"
+  lead="П'ять кроків від ідеї до першого замовлення: що продавати, де, як приймати оплату і як відправляти. Без великих вкладень на старті."
+  ctaLocation="guide_start_online"
+>
+  <section class="block container" aria-labelledby="po1">
+    <div class="block-head">
+      <h2 id="po1">1. Оберіть товар і перевірте попит</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Почніть з того, що ви знаєте і можете пояснити: одяг, косметика, речі ручної роботи, дитячі товари.</li>
+        <li>Перевірте попит до закупівлі: пости з фото і ціною у своєму профілі, кілька тестових продажів знайомим.</li>
+        <li>Порахуйте ціну з урахуванням доставки, комісії банку за оплату і повернень.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="po2">
+    <div class="block-head">
+      <h2 id="po2">2. Оберіть, де продавати</h2>
+    </div>
+    <div class="prose">
+      <table>
+        <thead><tr><th scope="col">Канал</th><th scope="col">Плюс</th><th scope="col">Мінус</th></tr></thead>
+        <tbody>
+          {channels.map((r) => (
+            <tr><td><strong>{r.c}</strong></td><td>{r.plus}</td><td>{r.minus}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Канали поєднуються: показувати товар в Instagram, а приймати замовлення в одному місці, де покупець
+        оформлює все сам.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="po3">
+    <div class="block-head">
+      <h2 id="po3">3. Зробіть місце для замовлень</h2>
+    </div>
+    <div class="prose">
+      <p>
+        Каталог з цінами і розмірами, кошик, оплата і доставка. Його можна зібрати на сайті через конструктор або
+        прямо в Telegram, без домену і програміста: <a href={href('/internet-magazyn-bez-saitu/')}>інтернет-магазин
+        без сайту</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="po4">
+    <div class="block-head">
+      <h2 id="po4">4. Налаштуйте оплату і доставку</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Онлайн-оплата через еквайринг банку: заявку подайте заздалегідь, перевірка триває кілька днів.</li>
+        <li>Післяплата для обережних покупців.</li>
+        <li>Нова пошта: бізнес-кабінет, щоб створювати ТТН без черг і копіювання адрес.</li>
+      </ul>
+      <p>
+        Детально: <a href={href('/oplata-v-telegram/')}>оплата в Telegram</a> і{' '}
+        <a href={href('/nova-poshta-dlya-telegram-magazynu/')}>Нова пошта для Telegram-магазину</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="po5">
+    <div class="block-head">
+      <h2 id="po5">5. Приведіть перших покупців</h2>
+    </div>
+    <div class="prose">
+      <ul>
+        <li>Знайомі й підписники: перші замовлення зазвичай звідти.</li>
+        <li>Посилання на магазин у шапці Instagram і закріп у Telegram-каналі.</li>
+        <li>Пост у тематичному каналі чи в блогера вашої ніші.</li>
+        <li>Повторні продажі: промокод тим, хто вже купив.</li>
+      </ul>
+      <p>
+        З Cartium магазин у Telegram запускається за вечір, перші {TRIAL_DAYS} днів безкоштовно.
+      </p>
+    </div>
+  </section>
+
+  <section class="block container" aria-labelledby="po6">
+    <div class="block-head">
+      <h2 id="po6">Читайте далі</h2>
+    </div>
+    <div class="next-links">
+      <a href={href('/guides/yak-prodavaty-v-instagram/')}>Як продавати в Instagram <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-prodavaty-v-telegram/')}>Як продавати в Telegram <Icon name="arrow-right" /></a>
+      <a href={href('/guides/yak-stvoryty-magazyn-u-telegram/')}>Як створити магазин у Telegram <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+</Page>

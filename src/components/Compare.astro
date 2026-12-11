@@ -25,7 +25,7 @@ const rows: Row[] = [
   },
   {
     label: 'Оплата карткою',
-    cartium: { mark: 'yes', text: 'LiqPay і plata by mono з автопідтвердженням' },
+    cartium: { mark: 'yes', text: 'LiqPay, plata by mono, Stripe і PayPal з автопідтвердженням' },
     shopify: { mark: 'part', text: 'Лише сторонні шлюзи: Shopify Payments в Україні недоступний' },
     direct: { mark: 'no', text: 'Реквізити і скрін оплати, перевіряєте самі' },
   },
@@ -136,7 +136,7 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
         Спробувати Cartium
         <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
       </a>
-      <p class="compare-note">{TRIAL_DAYS} днів безкоштовно. Дані Shopify з shopify.com станом на жовтень 2026.</p>
+      <p class="compare-note">{TRIAL_DAYS} днів безкоштовно.</p>
     </div>
   </div>
 </section>

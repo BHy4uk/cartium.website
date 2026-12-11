@@ -22,7 +22,7 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     <div class="plans glow-host" data-plans>
       <div class="aura glow" data-glow-for=".plan--featured" aria-hidden="true"></div>
       {PLANS.map((p) => (
-        <article class:list={['plan spot', { 'plan--featured stage is-on': p.badge }]} aria-labelledby={`plan-${p.id}`} data-plan>
+        <article class:list={['plan spot', { 'plan--featured stage is-on': p.badge }]} aria-labelledby={`plan-${p.id}`} data-plan data-plan-id={p.id}>
           <span class="plan-light" aria-hidden="true"></span>
           <div class="plan-body">
           <header class="plan-head">

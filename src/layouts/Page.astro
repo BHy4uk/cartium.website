@@ -1,0 +1,270 @@
+---
+// Inner pages: the same nav, footer, tokens and type as the home page, a quiet reading layout and
+// a closing call to create the shop. No scroll scenes: these pages are read, not watched.
+import Base, { type Crumb } from './Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { SIGNUP_URL, TRIAL_DAYS } from '../config';
+import { href } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Crumbs after Cartium; the last one is this page. */
+  breadcrumbs: Crumb[];
+  schema?: Record<string, unknown>[];
+  /** Small line above the H1. */
+  eyebrow?: string;
+  h1: string;
+  lead: string;
+  /** Where the primary button sits, for analytics (page slug). */
+  ctaLocation: string;
+  /** Reference pages (legal, cookies): no sales buttons. */
+  plain?: boolean;
+  noindex?: boolean;
+}
+const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation, plain = false, noindex = false } = Astro.props;
+---
+<Base title={title} description={description} breadcrumbs={breadcrumbs} schema={schema} noindex={noindex}>
+  <Nav />
+  <main id="main" class="page">
+    <header class="page-head container">
+      <nav class="crumbs" aria-label="Навігаційний ланцюжок">
+        <ol>
+          <li><a href={href('/')}>Cartium</a></li>
+          {breadcrumbs.map((c, i) =>
+            i === breadcrumbs.length - 1 ? (
+              <li aria-current="page">{c.name}</li>
+            ) : (
+              <li><a href={href(c.path)}>{c.name}</a></li>
+            ),
+          )}
+        </ol>
+      </nav>
+      {eyebrow && <p class="page-eyebrow">{eyebrow}</p>}
+      <h1 class="display h1 page-title">{h1}</h1>
+      <p class="lead page-lead">{lead}</p>
+      {!plain && (<>
+      <div class="page-ctas">
+        <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-track="create_store" data-cta-location={`${ctaLocation}_top`}>
+          Створити магазин
+          <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
+        </a>
+        <a class="btn btn-ghost" href={href('/#demo')}>Спробувати демо</a>
+      </div>
+      <p class="page-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
+      </>)}
+    </header>
+
+    <div class="page-body">
+      <slot />
+    </div>
+
+    {!plain && (
+    <section class="page-end container" aria-labelledby="page-end-title">
+      <h2 id="page-end-title" class="display h2">Спробуйте на своєму магазині</h2>
+      <p class="lead">
+        Відкрийте бота Cartium, назвіть магазин і додайте токен свого бота. {TRIAL_DAYS} днів безкоштовно, без картки.
+      </p>
+      <div class="page-ctas">
+        <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-track="create_store" data-cta-location={`${ctaLocation}_bottom`}>
+          Створити магазин
+          <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
+        </a>
+        <a class="btn btn-ghost" href={href('/#pricing')}>Тарифи</a>
+      </div>
+    </section>
+    )}
+  </main>
+  <Footer />
+  <script>
+    import '../scripts/page';
+  </script>
+</Base>
+
+<style>
+  .page {
+    padding-top: calc(var(--nav-h) + 72px);
+  }
+  .page-head {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+    padding-bottom: clamp(56px, 8vw, 112px);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 6px;
+    opacity: 0.5;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+  .page-eyebrow {
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .page-title {
+    max-width: 15em;
+  }
+  .page-lead {
+    max-width: 38em;
+  }
+  .page-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .page-note :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .page-end {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+    padding-block: clamp(72px, 10vw, 140px);
+    border-top: 1px solid var(--line);
+  }
+
+  /* Reading blocks: a heading column and a text column, separated by hairlines, no boxes. */
+  .page-body :global(.block) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: clamp(48px, 6vw, 88px);
+    border-top: 1px solid var(--line);
+  }
+  .page-body :global(.block-head) {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+  }
+  .page-body :global(.block-head .h3),
+  .page-body :global(.block h2) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .page-body :global(.prose) {
+    display: grid;
+    gap: 18px;
+    font-size: 1.06rem;
+    line-height: 1.65;
+    color: var(--ink-2);
+    max-width: 40em;
+  }
+  .page-body :global(.prose h3) {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .page-body :global(.prose ul),
+  .page-body :global(.prose ol) {
+    display: grid;
+    gap: 10px;
+    padding-left: 1.2em;
+  }
+  .page-body :global(.prose ul) {
+    list-style: disc;
+  }
+  .page-body :global(.prose ol) {
+    list-style: decimal;
+  }
+  .page-body :global(.prose li::marker) {
+    color: var(--muted);
+  }
+  .page-body :global(.prose strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .page-body :global(.prose a),
+  .page-body :global(.inline-link) {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .page-body :global(.prose a:hover) {
+    text-decoration-thickness: 2px;
+  }
+  .page-body :global(.prose table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.98rem;
+  }
+  .page-body :global(.prose th),
+  .page-body :global(.prose td) {
+    padding: 12px 12px 12px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .page-body :global(.prose th) {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .page-body :global(.shot) {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .page-body :global(.shot figcaption) {
+    color: var(--muted);
+    font-size: 0.92rem;
+    text-align: center;
+    max-width: 28em;
+  }
+  .page-body :global(.next-links) {
+    display: grid;
+    gap: 2px;
+  }
+  .page-body :global(.next-links a) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+    transition: color 0.2s var(--ease-out);
+  }
+  .page-body :global(.next-links a:hover) {
+    color: var(--accent-text);
+  }
+  .page-body :global(.next-links svg) {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  @media (max-width: 860px) {
+    .page-body :global(.block) {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

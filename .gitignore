@@ -224,3 +224,6 @@ node_modules/
 .astro/
 npm-debug.log*
 .DS_Store
+
+# Astro helpers live in src/lib (the Python "lib/" rule above would hide them).
+!src/lib/

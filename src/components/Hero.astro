@@ -28,7 +28,7 @@ const facts = [
   { num: '35', unit: 'хв', text: ['до тестового', 'замовлення'] },
   { num: '3', unit: 'дії', text: ['щоб покупець', 'оплатив'] },
   { num: '0', unit: '%', text: ['з ваших', 'продажів'] },
-  { num: '5', unit: '', text: ['способів', 'оплати'] },
+  { num: '7', unit: '', text: ['способів', 'оплати'] },
 ];
 
 // Order numbers continue the demo data on the orders screenshot (#51 to #54).
@@ -49,6 +49,7 @@ let w = 0;
     </p>
     <h1 class="display hero-title">
       {lines.map((line, li) => (
+        <Fragment>
         <span class:list={['hl', `hl-${li + 1}`]} data-hl={li === 0 ? 1 : li === 2 ? 2 : undefined}>
           {line.map((word, i) => (
             <Fragment>
@@ -56,6 +57,9 @@ let w = 0;
             </Fragment>
           ))}
         </span>
+        {/* A space between the lines, so the heading reads "магазин у Telegram" as text. */}
+        {li < lines.length - 1 && ' '}
+        </Fragment>
       ))}
     </h1>
     <p class="lead hero-lead hero-in hero-in--soft" style="--d:300ms">
@@ -131,6 +135,7 @@ let w = 0;
       <li class="rail" aria-label="Google Pay">
         <span class="rail-logo rail-logo--invert" set:html={hide(googleDark)} />
       </li>
+      <li class="rail rail--text"><Icon name="stripe-logo" /> Stripe</li>
       <li class="rail rail--text"><Icon name="paypal-logo" /> PayPal</li>
       <li class="rail rail--text"><Icon name="truck" /> Нова пошта</li>
       <li class="rail rail--text"><Icon name="bank" /> IBAN</li>
@@ -538,12 +543,15 @@ let w = 0;
     font-size: 0.86rem;
     line-height: 1.35;
   }
+  /* Nine marks spread across the rest of the row, so they stay on one line down to laptop widths. */
   .rails-list {
+    flex: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 10px clamp(18px, 2.2vw, 34px);
+    justify-content: space-between;
+    gap: 10px 14px;
+    max-width: 1040px;
   }
   .rail {
     display: inline-flex;
