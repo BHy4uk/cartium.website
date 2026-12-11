@@ -5,6 +5,7 @@
 
 Бриф, проверенные факты и дизайн-решения: [docs/BRIEF.md](docs/BRIEF.md).
 Структура Telegram-канала и готовые посты: [docs/TELEGRAM_CHANNEL.md](docs/TELEGRAM_CHANNEL.md).
+Приветствие бота, кнопки и анимация к нему: [docs/BOT_WELCOME.md](docs/BOT_WELCOME.md).
 
 ## Стек
 
