@@ -5,27 +5,33 @@
 <title>Cartium bot welcome</title>
 <!--
   The animation on top of the @cartium_support_bot welcome message (docs/BOT_WELCOME.md).
-  White stage, the phone shows the demo storefront (storefront.webp). One 6 s loop, driven by render(t) so tools/bot-welcome/render.mjs can step it frame by frame.
-  Open the file in a browser to watch it play.
+  A greeting with the "Створити мій магазин" button on the left; after the tap the demo storefront
+  (storefront.webp) assembles in the phone piece by piece while the setup steps tick off, and the
+  shop is ready. One 7 s loop, driven by render(t) so tools/bot-welcome/render.mjs can step it
+  frame by frame. Open the file in a browser to watch it play.
 -->
 <style>
   @font-face { font-family: 'Fixel Display'; src: url('../../src/assets/fonts/FixelDisplay-SemiBold.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Fixel Display'; src: url('../../src/assets/fonts/FixelDisplay-Bold.woff2') format('woff2'); font-weight: 700; }
   @font-face { font-family: 'Fixel Text'; src: url('../../src/assets/fonts/FixelText-Regular.woff2') format('woff2'); font-weight: 400; }
   @font-face { font-family: 'Fixel Text'; src: url('../../src/assets/fonts/FixelText-Medium.woff2') format('woff2'); font-weight: 500; }
   @font-face { font-family: 'Fixel Text'; src: url('../../src/assets/fonts/FixelText-SemiBold.woff2') format('woff2'); font-weight: 600; }
 
+  /* Site tokens (src/styles/global.css): soft graphite and one ultraviolet signal, used here
+     only for the main action and the ticked steps. */
   :root {
-    --stage: #ffffff;
     --ink: #18181b;
     --muted: #66666d;
-    --violet: #6a4fe0;
-    --lavender: #a594ff;
-    --card: #ffffff;
-    --card-ink: #18181b;
-    --card-muted: #66666d;
+    --line: rgba(24, 24, 27, 0.08);
+    --accent: #6a4fe0;
+    --accent-text: #5b3fd6;
+    --accent-soft: rgba(106, 79, 224, 0.1);
+    --panel: #2a2a2e;
+    --screen: #f8f8fa;
+    --skeleton: #ebebef;
   }
   * { box-sizing: border-box; margin: 0; }
-  html, body { width: 1280px; height: 800px; overflow: hidden; background: var(--stage); }
+  html, body { width: 1280px; height: 800px; overflow: hidden; background: #fff; }
   body { font-family: 'Fixel Text', system-ui, sans-serif; color: var(--ink); }
 
   .scene {
@@ -34,14 +40,14 @@
     height: 800px;
     overflow: hidden;
     background:
-      radial-gradient(36% 56% at 58% 58%, rgba(124, 99, 242, 0.12), transparent 70%),
-      var(--stage);
+      radial-gradient(30% 50% at 66% 56%, rgba(124, 99, 242, 0.12), transparent 70%),
+      #fff;
   }
 
   .brand {
     position: absolute;
-    left: 56px;
-    top: 48px;
+    left: 72px;
+    top: 56px;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -52,14 +58,91 @@
     font-weight: 600;
     font-size: 30px;
     letter-spacing: -0.03em;
-    color: var(--ink);
   }
 
-  /* Modern iPhone, the same proportions as the site's Device component. */
+  /* ---------- Greeting ---------- */
+  .hello {
+    position: absolute;
+    left: 72px;
+    top: 214px;
+    width: 560px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 12px;
+    border-radius: 999px;
+    background: #f4f4f5;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .title {
+    margin-top: 22px;
+    font-family: 'Fixel Display', sans-serif;
+    font-weight: 700;
+    font-size: 62px;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .lead {
+    margin-top: 18px;
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .cta-row {
+    position: relative;
+    margin-top: 32px;
+    display: inline-block;
+  }
+  .cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    height: 64px;
+    padding: 0 10px 0 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 21px;
+    box-shadow: 0 18px 40px -16px rgba(106, 79, 224, 0.7);
+    will-change: transform;
+  }
+  .cta-arrow {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .trial {
+    margin-top: 16px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  /* ---------- Phone: modern iPhone, the same proportions as the site's Device ---------- */
   .phone {
     position: absolute;
-    left: 590px;
-    top: 100px;
+    left: 676px;
+    top: 104px;
     width: 316px;
     padding: 9px;
     border-radius: 54px;
@@ -68,18 +151,31 @@
   }
   .screen {
     position: relative;
+    height: 577px;
     border-radius: 46px;
     overflow: hidden;
-    background: #f8f8fa;
+    background: var(--screen);
     border: 5px solid #0b0b0c;
+  }
+  .island {
+    position: absolute;
+    z-index: 3;
+    top: 9px;
+    left: 50%;
+    width: 92px;
+    height: 26px;
+    margin-left: -46px;
+    border-radius: 20px;
+    background: #0b0b0c;
   }
   /* iOS status bar at iPhone 15 proportions (393 pt wide screen scaled to 288 px):
      time centred in the left ear, cellular, Wi-Fi and battery centred in the right one. */
   .status {
     position: relative;
+    z-index: 2;
     height: 40px;
     color: #000;
-    background: #f8f8fa;
+    background: var(--screen);
   }
   .status-time,
   .status-icons {
@@ -98,130 +194,120 @@
     font-size: 13.5px;
     letter-spacing: -0.02em;
   }
-  .status-icons {
-    right: 0;
-    gap: 4px;
-  }
+  .status-icons { right: 0; gap: 4px; }
   .status-icons svg { display: block; }
-  .island {
-    position: absolute;
-    z-index: 2;
-    top: 9px;
-    left: 50%;
-    width: 92px;
-    height: 26px;
-    margin-left: -46px;
-    border-radius: 20px;
-    background: #0b0b0c;
-  }
-  .screen img { display: block; width: 100%; height: auto; }
 
-  .card {
+  /* Each storefront block is a window onto storefront.webp; its grey skeleton sits underneath. */
+  .sk,
+  .part {
     position: absolute;
-    left: 112px;
-    top: 0;
-    width: 384px;
-    padding: 16px 18px 15px;
-    border-radius: 22px;
-    background: var(--card);
-    color: var(--card-ink);
-    box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 24px 50px -20px rgba(24, 24, 27, 0.28), 0 2px 6px rgba(24, 24, 27, 0.06);
-    transform-origin: 50% 0;
+  }
+  .sk {
+    border-radius: 8px;
+    background: var(--skeleton);
+  }
+  .part {
+    background-image: url('storefront.webp');
+    background-repeat: no-repeat;
+    opacity: 0;
     will-change: transform, opacity;
   }
-  .card-head {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 14px;
-    color: var(--card-muted);
-    margin-bottom: 8px;
-  }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: var(--violet);
-    color: #fff;
-    font-size: 14px;
-  }
-  .card-head b { color: var(--card-ink); font-weight: 600; }
-  .card-head em { margin-left: auto; font-style: normal; }
-  .card-title {
-    font-family: 'Fixel Display', sans-serif;
-    font-weight: 600;
-    font-size: 19px;
-    letter-spacing: -0.01em;
-    margin-bottom: 4px;
-  }
-  .card-line { font-size: 15px; color: var(--card-muted); line-height: 1.45; }
-  .card-line strong { color: var(--card-ink); font-weight: 600; }
-  .card-pay {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 9px;
-    padding: 5px 11px 5px 8px;
-    border-radius: 999px;
-    background: rgba(106, 79, 224, 0.1);
-    color: #5b3fd6;
-    font-weight: 600;
-    font-size: 14px;
-  }
-  .tick {
-    display: grid;
-    place-items: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--violet);
-    color: #fff;
-    font-size: 11px;
-  }
 
-  .ttn {
+  /* ---------- Steps and the result, to the right of the phone ---------- */
+  .step,
+  .ready {
     position: absolute;
-    left: 846px;
-    top: 452px;
+    left: 968px;
     display: flex;
     align-items: center;
+    gap: 12px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .step {
+    width: 252px;
+    padding: 12px 16px 12px 12px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line), 0 20px 40px -20px rgba(24, 24, 27, 0.3);
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .step-dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f4f4f5;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .step-check {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    opacity: 0;
+  }
+  .ready {
+    white-space: nowrap;
+    padding: 16px 20px 16px 16px;
     gap: 14px;
-    padding: 16px 22px 16px 16px;
     border-radius: 22px;
-    background: #2a2a2e;
+    background: var(--panel);
     color: #f4f4f5;
     box-shadow: 0 24px 50px -20px rgba(24, 24, 27, 0.45);
-    will-change: transform, opacity;
   }
-  .ttn-icon {
+  .ready-icon {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    flex: none;
+    width: 46px;
+    height: 46px;
     border-radius: 14px;
-    background: var(--lavender);
-    color: #18181b;
-    font-size: 22px;
+    background: #a594ff;
+    font-size: 23px;
   }
-  .ttn p { font-size: 14px; color: #b4b4bb; }
-  .ttn strong {
+  .ready strong {
     display: block;
     font-family: 'Fixel Display', sans-serif;
     font-weight: 600;
-    font-size: 19px;
-    color: #f4f4f5;
+    font-size: 20px;
     letter-spacing: -0.01em;
   }
+  .ready p { font-size: 14px; color: #b4b4bb; }
 </style>
 </head>
 <body>
 <div class="scene">
   <div class="brand" id="brand"></div>
 
+  <div class="hello">
+    <span class="eyebrow">👋 Вітаємо в Cartium</span>
+    <h1 class="title">Створіть свій<br />магазин у Telegram</h1>
+    <p class="lead">Каталог, оплата карткою і ТТН Нової пошти в одному боті. Готово за вечір.</p>
+    <div class="cta-row">
+      <span class="cta" id="cta">
+        🛍️ Створити мій магазин
+        <span class="cta-arrow">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </span>
+        <span class="ripple" id="ripple"></span>
+      </span>
+    </div>
+    <p class="trial">14 днів безкоштовно · картка не потрібна</p>
+  </div>
+
   <div class="phone" id="phone">
-    <div class="screen">
+    <div class="screen" id="screen">
       <div class="island"></div>
       <div class="status">
         <span class="status-time">9:41</span>
@@ -247,88 +333,131 @@
           </svg>
         </span>
       </div>
-      <img src="storefront.webp" alt="" />
     </div>
   </div>
 
-  <div id="cards"></div>
+  <div class="step" data-step><span class="step-dot">1<span class="step-check">✓</span></span>Назва і бот</div>
+  <div class="step" data-step><span class="step-dot">2<span class="step-check">✓</span></span>Товари і фото</div>
+  <div class="step" data-step><span class="step-dot">3<span class="step-check">✓</span></span>Оплата і доставка</div>
 
-  <div class="ttn" id="ttn">
-    <span class="ttn-icon">📦</span>
+  <div class="ready" id="ready">
+    <span class="ready-icon">🎉</span>
     <div>
-      <p>Нова пошта</p>
-      <strong>ТТН створено</strong>
+      <strong>Магазин готовий</strong>
+      <p>Діліться посиланням</p>
     </div>
   </div>
 </div>
 
 <script>
-  // Order numbers and lines match the hero notifications on the site (src/components/Hero.astro).
-  const orders = [
-    { n: 55, sum: '1 500 грн', what: 'Футболка, M', where: 'Київ, відділення №12', pay: 'Оплачено через LiqPay' },
-    { n: 56, sum: '2 750 грн', what: 'Джинси, 30', where: 'Львів, поштомат №5207', pay: 'Оплачено через plata by mono' },
-    { n: 57, sum: '4 199 грн', what: '3 товари', where: 'Одеса, відділення №41', pay: 'Накладений платіж' },
-  ];
-  const ENTER = [0.45, 1.75, 3.05];
-  const TTN_IN = 4.0;
-  const OUT = 5.15;
-  const LOOP = 6;
+  // storefront.webp is 927 x 1697 px and fills the 288 px wide screen under the 40 px status bar.
+  const IMG_W = 927;
+  const SCREEN_W = 288;
+  const S = SCREEN_W / IMG_W;
+  const TOP = 40;
 
-  const cardsEl = document.getElementById('cards');
-  const cards = orders.map((o) => {
+  const LOOP = 7;
+  const TAP = 0.5;
+  const OUT = 6.15;
+
+  // Blocks of the storefront in image pixels [x, y, w, h], when each appears, and how its
+  // skeleton looks while it waits.
+  const tile = (col, row) => {
+    const xs = [33, 328, 622];
+    const rows = [[514, 348], [885, 271], [1178, 312]];
+    return [xs[col], rows[row][0], 273, rows[row][1]];
+  };
+  const parts = [
+    { box: [0, 0, 927, 60], at: 0.85, sk: [30, 18, 600, 24] },
+    { box: [0, 62, 927, 108], at: 0.95, sk: [40, 30, 300, 50] },
+    { box: [0, 170, 927, 70], at: 1.1, sk: [40, 20, 700, 30] },
+    { box: [33, 255, 862, 232], at: 1.55, sk: [0, 0, 862, 232], radius: 12 },
+    ...[0, 1, 2].flatMap((row) =>
+      [0, 1, 2].map((col) => ({ box: tile(col, row), at: 2.05 + (row * 3 + col) * 0.11, sk: [0, 0, 273, tile(col, row)[3]], radius: 10 })),
+    ),
+    { box: [33, 1532, 862, 134], at: 3.1, sk: [0, 0, 862, 134], radius: 22 },
+  ];
+  const STEPS = [1.0, 2.0, 2.95];
+  const READY = 3.55;
+
+  const screen = document.getElementById('screen');
+  const px = (v) => `${(v * S).toFixed(2)}px`;
+  const els = parts.map((p) => {
+    const [x, y, w, h] = p.box;
+    const sk = document.createElement('div');
+    sk.className = 'sk';
+    const [sx, sy, sw, sh] = p.sk;
+    Object.assign(sk.style, {
+      left: px(x + sx),
+      top: `${TOP + (y + sy) * S}px`,
+      width: px(Math.min(sw, w - sx)),
+      height: px(Math.min(sh, h - sy)),
+      borderRadius: p.radius ? `${p.radius}px` : '6px',
+    });
     const el = document.createElement('div');
-    el.className = 'card';
-    el.innerHTML = `
-      <div class="card-head"><span class="avatar">🛍</span><b>urbanstyle_bot</b><em>щойно</em></div>
-      <p class="card-title">📦 Нове замовлення #${o.n}</p>
-      <p class="card-line"><strong>${o.sum}</strong> · ${o.what}</p>
-      <p class="card-line">${o.where}</p>
-      <span class="card-pay"><span class="tick">✓</span>${o.pay}</span>`;
-    cardsEl.appendChild(el);
-    return el;
+    el.className = 'part';
+    Object.assign(el.style, {
+      left: px(x),
+      top: `${TOP + y * S}px`,
+      width: px(w),
+      height: px(h),
+      backgroundSize: `${SCREEN_W}px auto`,
+      backgroundPosition: `${-x * S}px ${-y * S}px`,
+      borderRadius: p.radius ? `${p.radius}px` : '0',
+    });
+    screen.append(sk, el);
+    return { sk, el, at: p.at };
   });
 
+  const steps = [...document.querySelectorAll('[data-step]')];
+  steps.forEach((el, i) => (el.style.top = `${176 + i * 70}px`));
+  const ready = document.getElementById('ready');
+  ready.style.top = '420px';
+
+  const cta = document.getElementById('cta');
+  const ripple = document.getElementById('ripple');
+  const phone = document.getElementById('phone');
+
   const clamp = (x) => Math.min(1, Math.max(0, x));
-  // Spring-like ease-out with a small overshoot, the feel of --ease-spring on the site.
-  const spring = (x) => {
-    const c = 1.5;
-    return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
-  };
+  // Ease-out with a small overshoot, the feel of --ease-spring on the site.
+  const spring = (x) => 1 + 2.5 * Math.pow(x - 1, 3) + 1.5 * Math.pow(x - 1, 2);
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
   const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-  const phone = document.getElementById('phone');
-  const ttn = document.getElementById('ttn');
-
   window.render = (time) => {
     const t = ((time % LOOP) + LOOP) % LOOP;
-    const out = easeInOut(clamp((t - OUT) / 0.55));
+    const out = easeInOut(clamp((t - OUT) / 0.6));
 
-    // The phone breathes once per loop, so frame 0 and the last frame meet.
     const float = Math.sin((t / LOOP) * Math.PI * 2);
-    phone.style.transform = `translateY(${float * 6}px)`;
+    phone.style.transform = `translateY(${float * 5}px)`;
 
-    cards.forEach((el, i) => {
-      const p = clamp((t - ENTER[i]) / 0.7);
-      if (p <= 0) {
-        el.style.opacity = '0';
-        return;
-      }
-      // How many newer cards have arrived above this one, eased so the stack slides.
-      let depth = 0;
-      for (let j = i + 1; j < cards.length; j++) depth += easeOut(clamp((t - ENTER[j]) / 0.6));
-      const y = 168 + depth * 162;
-      const x = (1 - spring(p)) * -60;
-      const scale = (0.9 + 0.1 * spring(p)) * (1 - depth * 0.04);
-      // Cards stay opaque once in, so the stack never shows through itself; older ones only shrink a little.
-      el.style.opacity = String(Math.min(1, p * 2.2) * (1 - out));
-      el.style.zIndex = String(10 + i);
-      el.style.transform = `translate(${x}px, ${y - out * 24}px) scale(${scale})`;
+    // The tap: the button dips and a ring spreads from its centre.
+    const press = clamp((t - TAP) / 0.32);
+    cta.style.transform = `scale(${1 - Math.sin(press * Math.PI) * 0.05})`;
+    const r = clamp((t - TAP) / 0.65);
+    ripple.style.opacity = String(r > 0 && r < 1 ? (1 - r) * 0.9 : 0);
+    ripple.style.transform = `scale(${1 + easeOut(r) * 5.5})`;
+
+    for (const { sk, el, at } of els) {
+      const p = clamp((t - at) / 0.45);
+      el.style.opacity = String(Math.min(1, p * 1.6) * (1 - out));
+      el.style.transform = `translateY(${(1 - easeOut(p)) * 10}px) scale(${0.94 + 0.06 * spring(p)})`;
+      sk.style.opacity = String(1 - Math.min(1, p * 1.6) * (1 - out));
+    }
+
+    steps.forEach((el, i) => {
+      const p = clamp((t - STEPS[i]) / 0.5);
+      el.style.opacity = String(Math.min(1, p * 2) * (1 - out));
+      el.style.transform = `translate(${(1 - spring(p)) * 40}px, ${-out * 16}px)`;
+      const c = clamp((t - STEPS[i] - 0.4) / 0.3);
+      const check = el.querySelector('.step-check');
+      check.style.opacity = String(c);
+      check.style.transform = `scale(${0.4 + 0.6 * spring(c)})`;
     });
 
-    const q = clamp((t - TTN_IN) / 0.7);
-    ttn.style.opacity = String(Math.min(1, q * 2) * (1 - out));
-    ttn.style.transform = `translate(${(1 - spring(q)) * 50}px, ${-out * 24}px) scale(${0.92 + 0.08 * spring(q)})`;
+    const q = clamp((t - READY) / 0.6);
+    ready.style.opacity = String(Math.min(1, q * 2) * (1 - out));
+    ready.style.transform = `translate(${(1 - spring(q)) * 40}px, ${-out * 16}px) scale(${0.92 + 0.08 * spring(q)})`;
   };
 
   // Logo mark from src/assets/logos/logo.svg, in ink.
@@ -340,6 +469,15 @@
     .catch(() => {
       document.getElementById('brand').innerHTML = '<span>Cartium</span>';
     });
+
+  window.LOOP = LOOP;
+  window.STILL_AT = 5.2; // every block in, all steps ticked, the shop ready
+  // The storefront is a CSS background, so preload it before the first frame is shot.
+  window.sceneReady = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = img.onerror = resolve;
+    img.src = 'storefront.webp';
+  });
 
   window.render(0);
   if (!navigator.webdriver) {

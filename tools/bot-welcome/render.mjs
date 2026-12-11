@@ -15,8 +15,6 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(process.argv[2] ?? 'docs/telegram');
 const FPS = 30;
-const LOOP = 6;
-const STILL_AT = 4.6; // all three orders and the TTN chip on screen
 // Frames are shot at 2x and scaled down, so the status bar icons and small text stay sharp.
 const SCALE = 2;
 const DOWN = 'scale=1280:800:flags=lanczos';
@@ -30,7 +28,9 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, dev
 await page.goto(pathToFileURL(join(here, 'scene.html')).href);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForFunction(() => document.querySelector('#brand')?.childElementCount > 0);
-await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+await page.evaluate(() => window.sceneReady);
+// Loop length and the frame for the still come from the scene itself.
+const { LOOP, STILL_AT } = await page.evaluate(() => ({ LOOP: window.LOOP, STILL_AT: window.STILL_AT }));
 
 const total = FPS * LOOP;
 for (let f = 0; f < total; f++) {
