@@ -5,12 +5,30 @@ import { SIGNUP_URL, TRIAL_DAYS } from '../config';
 import catalog from '../assets/shots/shell-catalog.png';
 import orders from '../assets/shots/orders-list.png';
 import analytics from '../assets/shots/analytics.png';
+import liqpay from '../assets/logos/liqpay-mark.svg?raw';
+import monoDark from '../assets/logos/plata-by-mono-dark.svg?raw';
+import appleLight from '../assets/logos/apple-pay-light.svg?raw';
+import googleDark from '../assets/logos/google-pay-dark.svg?raw';
 
-// Two typeset lines, split into words at build time so the intro runs in CSS alone
+const hide = (svg: string) => svg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+
+// Three typeset lines, split into words at build time so the intro runs in CSS alone
 // (the headline paints on the first frame instead of waiting for the script).
+// 20 minutes = the first two launch steps, 5 + 15 (Launch.astro).
 const lines = [
-  ['Магазин', 'у', 'Telegram,'],
-  ['готовий', 'за вечір'],
+  ['Створіть', 'магазин'],
+  ['у', 'Telegram'],
+  ['за', '20', 'хвилин'],
+];
+
+// Four quick facts, each one checkable on this page or in the docs: the launch steps add up to
+// 5 + 15 + 10 + 5 minutes (Launch.astro, tgshop-docs/index.md), the buyer's three taps come from
+// ChatStory, the payment ways from the strip below and the brief.
+const facts = [
+  { num: '35', unit: 'хв', text: ['до тестового', 'замовлення'] },
+  { num: '3', unit: 'дії', text: ['щоб покупець', 'оплатив'] },
+  { num: '0', unit: '%', text: ['з ваших', 'продажів'] },
+  { num: '5', unit: '', text: ['способів', 'оплати'] },
 ];
 
 // Order numbers continue the demo data on the orders screenshot (#51 to #54).
@@ -21,14 +39,17 @@ const notifications = [
 ];
 let w = 0;
 ---
+<!-- One screen holds everything a visitor needs before scrolling: what it is, how fast, the free
+     start, four facts, the payment ways and the real screens. -->
 <section class="hero" id="top" data-hero>
-  <div class="container hero-top">
+  <div class="container hero-grid">
+  <div class="hero-top">
     <p class="hero-tag hero-in" style="--d:0ms">
       <Icon name="telegram-logo" /> Для тих, хто продає в Instagram і Telegram
     </p>
     <h1 class="display hero-title">
       {lines.map((line, li) => (
-        <span class:list={['hl', `hl-${li + 1}`]} data-hl={li + 1}>
+        <span class:list={['hl', `hl-${li + 1}`]} data-hl={li === 0 ? 1 : li === 2 ? 2 : undefined}>
           {line.map((word, i) => (
             <Fragment>
               <span class="hero-word"><span style={`--w:${w++}`}>{word}</span></span>{i < line.length - 1 && ' '}
@@ -37,21 +58,27 @@ let w = 0;
         </span>
       ))}
     </h1>
-    <div class="hero-row">
-      <p class="lead hero-lead hero-in hero-in--soft" style="--d:300ms">
-        Покупці замовляють і платять, не виходячи з Telegram.
-      </p>
-      <div class="hero-actions hero-in" style="--d:420ms">
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
-            Створити магазин
-            <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
-          </a>
-          <a class="btn btn-ghost" href="#demo">Спробувати демо</a>
-        </div>
-        <p class="hero-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
+    <p class="lead hero-lead hero-in hero-in--soft" style="--d:300ms">
+      Покупці замовляють і платять, не виходячи з Telegram. Вам приходять уже оплачені замовлення.
+    </p>
+    <div class="hero-actions hero-in" style="--d:420ms">
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
+          Створити магазин
+          <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
+        </a>
+        <a class="btn btn-ghost" href="#demo">Спробувати демо</a>
       </div>
+      <p class="hero-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
     </div>
+    <ul class="hero-facts hero-in" style="--d:540ms" aria-label="Cartium у цифрах">
+      {facts.map((f) => (
+        <li class="hero-fact">
+          <p class="hero-fact-num display"><span>{f.num}</span>{f.unit && <small>{f.unit}</small>}</p>
+          <p class="hero-fact-text">{f.text[0]}<br />{f.text[1]}</p>
+        </li>
+      ))}
+    </ul>
   </div>
 
   <div class="hero-stage" data-hero-stage>
@@ -86,17 +113,55 @@ let w = 0;
       </div>
     </div>
   </div>
+  </div>
+
+  <div class="container hero-pays hero-in" style="--d:660ms">
+    <p class="hero-pays-title">Оплата й доставка, якими вже користуються ваші покупці</p>
+    <ul class="rails-list">
+      <li class="rail">
+        <span class="rail-logo rail-logo--liqpay" set:html={hide(liqpay)} />
+        <span class="rail-name">LiqPay</span>
+      </li>
+      <li class="rail" aria-label="plata by mono">
+        <span class="rail-logo rail-logo--invert" set:html={hide(monoDark)} />
+      </li>
+      <li class="rail" aria-label="Apple Pay">
+        <span class="rail-logo rail-logo--glyph" set:html={hide(appleLight)} />
+      </li>
+      <li class="rail" aria-label="Google Pay">
+        <span class="rail-logo rail-logo--invert" set:html={hide(googleDark)} />
+      </li>
+      <li class="rail rail--text"><Icon name="paypal-logo" /> PayPal</li>
+      <li class="rail rail--text"><Icon name="truck" /> Нова пошта</li>
+      <li class="rail rail--text"><Icon name="bank" /> IBAN</li>
+      <li class="rail rail--text"><Icon name="hand-coins" /> Післяплата</li>
+    </ul>
+  </div>
 </section>
 
 <style>
+  /* The whole first screen fits the viewport: copy on the left, the real screens on the right and
+     the payment strip along the bottom. Heights lean on svh so short laptop screens fit too. */
   .hero {
     position: relative;
-    padding-top: calc(var(--nav-h) + clamp(44px, 6vw, 84px));
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-top: calc(var(--nav-h) + clamp(16px, 3svh, 40px));
+    padding-bottom: clamp(14px, 2.4svh, 28px);
     overflow: clip;
+  }
+  .hero-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 56px);
   }
   .hero-top {
     display: grid;
-    gap: clamp(20px, 2.4vw, 32px);
+    justify-items: start;
+    gap: clamp(14px, 2.4svh, 26px);
     position: relative;
     z-index: 2;
   }
@@ -120,7 +185,7 @@ let w = 0;
   /* The headline is the hero: two set lines, the second offset like a magazine cover. */
   .hero-title {
     display: grid;
-    font-size: clamp(2.7rem, 1rem + 6.6vw, 7.1rem);
+    font-size: clamp(2.6rem, min(5.6vw, 9.2svh), 5rem);
     font-weight: 700;
     letter-spacing: -0.05em;
     line-height: 0.96;
@@ -129,9 +194,6 @@ let w = 0;
     display: block;
     white-space: nowrap;
     will-change: transform;
-  }
-  .hl-2 {
-    padding-left: clamp(0px, 14vw, 230px);
   }
   .hero-word {
     display: inline-block;
@@ -144,23 +206,14 @@ let w = 0;
     display: inline-block;
   }
 
-  .hero-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 24px 48px;
-    padding-top: clamp(20px, 2.4vw, 32px);
-    border-top: 1px solid var(--line-strong);
-    margin-top: clamp(8px, 1.4vw, 20px);
-  }
   .hero-lead {
-    max-width: 30em;
+    max-width: 28em;
     color: var(--ink-2);
   }
   .hero-actions {
     display: grid;
-    gap: 14px;
-    justify-items: end;
+    gap: 12px;
+    justify-items: start;
   }
   .hero-ctas {
     display: flex;
@@ -180,11 +233,54 @@ let w = 0;
     color: var(--accent-text);
   }
 
-  /* Phones rise from below the fold; main.ts lifts them further as you scroll. */
+  /* Four facts in one quiet row under the buttons: equal columns, figure on top and a label of
+     exactly two lines under it, so the four stay level at any width. */
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+    gap: 0;
+    margin-top: clamp(2px, 0.8svh, 10px);
+    padding-top: clamp(12px, 2svh, 20px);
+    border-top: 1px solid var(--line);
+  }
+  .hero-fact {
+    display: grid;
+    gap: 6px;
+    padding-inline: clamp(12px, 1.4vw, 22px);
+  }
+  .hero-fact:first-child {
+    padding-left: 0;
+  }
+  .hero-fact + .hero-fact {
+    border-left: 1px solid var(--line);
+  }
+  .hero-fact-num {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: clamp(1.5rem, min(2.1vw, 3.8svh), 2.1rem);
+    line-height: 1;
+  }
+  .hero-fact-num small {
+    font-size: 0.44em;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+  .hero-fact-text {
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.3;
+  }
+
+  /* The fan of real screens, sized to the screen height so all three phones show whole.
+     main.ts lifts it a little and folds the fan as you scroll. */
   .hero-stage {
+    --pw: clamp(210px, 30svh, 310px);
     position: relative;
-    height: clamp(560px, 56vw, 760px);
-    margin-top: clamp(28px, 4vw, 56px);
+    align-self: stretch;
+    min-height: calc(var(--pw) * 2.12);
     perspective: 1600px;
   }
   /* The light the phones stand in: centred behind the fan, wider than it, so it seems to come
@@ -207,21 +303,22 @@ let w = 0;
   }
   .hero-slot {
     position: absolute;
-    top: 0;
+    top: 50%;
     left: 50%;
-    width: 300px;
+    width: calc(var(--pw) * 0.9);
+    margin-top: calc(var(--pw) * -1.02);
   }
   .hero-slot--center {
-    width: 330px;
+    width: var(--pw);
     transform: translateX(-50%);
     z-index: 3;
   }
   .hero-slot--left {
-    transform: translate(-128%, 70px) rotate(-8deg) scale(0.9);
+    transform: translate(-104%, 9%) rotate(-7deg) scale(0.88);
     z-index: 1;
   }
   .hero-slot--right {
-    transform: translate(28%, 70px) rotate(8deg) scale(0.9);
+    transform: translate(4%, 9%) rotate(7deg) scale(0.88);
     z-index: 2;
   }
   /* As the hero scrolls away the fan closes into one phone: the sides tuck in behind the centre
@@ -243,9 +340,9 @@ let w = 0;
   .notif {
     position: absolute;
     z-index: 5;
-    left: calc(50% + 120px);
-    top: 70px;
-    width: 272px;
+    left: calc(50% + var(--pw) * 0.28);
+    top: calc(50% - var(--pw) * 0.84);
+    width: 264px;
     padding: 14px 16px 16px;
     border-radius: 22px;
     background: var(--glass);
@@ -422,42 +519,142 @@ let w = 0;
     }
   }
 
-  @media (max-width: 900px) {
-    .hl {
-      white-space: normal;
+  /* Payment ways along the bottom of the first screen, greyscale so they read as one line. */
+  .hero-pays {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 32px;
+    margin-top: clamp(10px, 2svh, 24px);
+    padding-top: clamp(12px, 2svh, 20px);
+    border-top: 1px solid var(--line);
+    position: relative;
+    z-index: 2;
+  }
+  .hero-pays-title {
+    flex: none;
+    max-width: 17em;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+  .rails-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px clamp(18px, 2.2vw, 34px);
+  }
+  .rail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    white-space: nowrap;
+    color: var(--ink-2);
+    opacity: 0.82;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .rail:hover {
+    opacity: 1;
+  }
+  .rail-logo {
+    display: inline-flex;
+    filter: grayscale(1);
+  }
+  .rail-logo :global(svg) {
+    height: 24px;
+    width: auto;
+  }
+  .rail-logo--liqpay :global(svg) {
+    height: 20px;
+  }
+  .rail-name,
+  .rail--text {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.02em;
+  }
+  .rail--text {
+    gap: 6px;
+  }
+  .rail--text :global(.icon) {
+    font-size: 1.2rem;
+  }
+  /* plata by mono and Google Pay ship white-on-dark artwork: invert it for the light page. */
+  .rail-logo--invert {
+    filter: grayscale(1) invert(var(--logo-invert));
+  }
+  /* Apple Pay's single black glyph: inverted only on the dark theme. */
+  .rail-logo--glyph {
+    filter: grayscale(1) invert(calc(1 - var(--logo-invert)));
+  }
+
+  /* Short desktop windows: tighten the copy so it still fits beside the phones. */
+  @media (min-width: 1025px) and (max-height: 760px) {
+    .hero-tag {
+      display: none;
     }
-    .hl-2 {
-      padding-left: 0;
+    .hero-fact-text {
+      font-size: 0.8rem;
     }
-    .hero-row {
+  }
+
+  /* Tablets and phones: one column. Copy and buttons come first and fit the first screen; the
+     phones, facts and payments follow. */
+  @media (max-width: 1024px) {
+    .hero {
+      min-height: 0;
+    }
+    .hero-grid {
       grid-template-columns: 1fr;
     }
-    .hero-actions {
-      justify-items: start;
+    .hero-title {
+      font-size: clamp(2.6rem, 1rem + 6.2vw, 5.4rem);
+    }
+    .hero-stage {
+      --pw: clamp(220px, 40vw, 320px);
+      order: 1;
+    }
+    .hero-facts {
+      order: 0;
+    }
+    .hero-pays {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .rails-list {
+      justify-content: flex-start;
     }
     .notif {
       left: auto;
-      right: 4%;
+      right: 2%;
       top: auto;
-      bottom: 10%;
+      bottom: 6%;
     }
   }
   @media (max-width: 560px) {
+    .hl {
+      white-space: normal;
+    }
     .hero-stage {
-      height: 470px;
+      --pw: 236px;
     }
-    .hero-slot--center {
-      width: 236px;
+    .hero-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 14px;
+      width: 100%;
     }
-    .hero-slot--left,
-    .hero-slot--right {
-      width: 200px;
+    .hero-fact:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
     }
     .hero-slot--left {
-      transform: translate(-112%, 50px) rotate(-8deg) scale(0.88);
+      transform: translate(-100%, 8%) rotate(-8deg) scale(0.84);
     }
     .hero-slot--right {
-      transform: translate(12%, 50px) rotate(8deg) scale(0.88);
+      transform: translate(0%, 8%) rotate(8deg) scale(0.84);
     }
     .notif {
       right: 50%;

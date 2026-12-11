@@ -1,34 +1,32 @@
 ---
 import Icon from './Icon.astro';
-import { PLANS } from '../config';
 
-const from = PLANS[0].monthly;
-
-// Own channel versus someone else's shelf. The marketplace lines stay general (true of any
-// marketplace); every Cartium line is a product fact from docs/BRIEF.md.
+// Cartium as one more sales channel next to Instagram, for people who sell in direct today. The
+// struck lines are what selling in direct looks like; every Cartium line is a product fact from
+// docs/BRIEF.md. Titles name the thing itself, not a metaphor for it.
 const points = [
   {
     icon: 'storefront',
-    them: 'Поруч схожі товари, часто дешевші',
-    title: 'Без конкурентів поруч',
-    text: 'У вашому боті покупець бачить лише ваш каталог, ваш банер і ваші ціни.',
+    them: 'Товари в постах і хайлайтах, ціна в директ',
+    title: 'Каталог з цінами й розмірами',
+    text: 'Усі товари в одному місці: фото, ціни, розміри й кольори. Покупець обирає сам і не чекає на відповідь.',
   },
   {
-    icon: 'percent',
-    them: 'Комісія з кожного продажу',
-    title: 'Без відсотка з продажу',
-    text: `Фіксований тариф від $${from} на місяць. Гроші покупців надходять на ваш рахунок LiqPay чи monobank.`,
+    icon: 'credit-card',
+    them: 'Реквізити в повідомленні, оплата скріном',
+    title: 'Оплата прямо в боті',
+    text: 'LiqPay, plata by mono, Apple Pay, реквізити чи післяплата. Гроші покупців надходять на ваш рахунок, онлайн-оплата підтверджується сама.',
   },
   {
     icon: 'address-book',
-    them: 'Покупець повертається на маркетплейс, а не до вас',
-    title: 'Покупці лишаються у вас',
-    text: 'Контакти кожного, хто замовив, у ваших замовленнях. На Pro ще й розділ «Клієнти» з історією покупок і сегментами: нові, повторні, VIP.',
+    them: 'Покупці загубились у переписках',
+    title: 'Клієнтська база ваша',
+    text: 'Контакти кожного, хто замовив, зберігаються у ваших замовленнях. На Pro є розділ «Клієнти»: історія покупок і сегменти нові, повторні, VIP, ризик відтоку.',
   },
   {
     icon: 'megaphone',
-    them: 'Нагадати про себе можна лише платним просуванням',
-    title: 'Повертайте розсилкою',
+    them: 'Нагадати про себе можна лише постом чи сторіс',
+    title: 'Розсилки по клієнтській базі',
     text: 'Повідомлення від вашого бота потрібному сегменту і промокод тим, хто давно не купував. Входить у тариф Pro, без оплати за кожне SMS.',
   },
 ];
@@ -36,9 +34,9 @@ const points = [
 <section class="section own" id="own" aria-labelledby="own-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="own-title" class="display h2">Свій магазин, а не полиця на маркетплейсі</h2>
+      <h2 id="own-title" class="display h2">Ще один канал продажів поруч з Instagram</h2>
       <p class="lead" data-fill>
-        На маркетплейсі ви орендуєте місце поруч із конкурентами. У Telegram-боті магазин, покупці й гроші належать вам.
+        Instagram і далі приводить покупців. Поставте посилання на бота в біо, сторіс чи канал, і замовлення підуть через магазин, а не через переписку.
       </p>
     </div>
 
@@ -56,6 +54,8 @@ const points = [
 </section>
 
 <style>
+  /* The cards share row tracks (subgrid), so the struck line, icon, title and text of all four
+     start on the same lines whatever their length. */
   .own-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -63,8 +63,10 @@ const points = [
   }
   .own-card {
     display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
     align-content: start;
-    gap: 12px;
+    row-gap: 12px;
     padding: 22px 24px 28px;
     border-radius: calc(var(--r-card) + 4px);
     background: linear-gradient(180deg, var(--surface-2), var(--surface));
@@ -89,7 +91,6 @@ const points = [
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    min-height: 2.9em;
     padding-bottom: 16px;
     margin-bottom: 6px;
     border-bottom: 1px dashed var(--line-strong);
@@ -125,9 +126,6 @@ const points = [
   @media (max-width: 600px) {
     .own-grid {
       grid-template-columns: 1fr;
-    }
-    .own-them {
-      min-height: 0;
     }
   }
 </style>

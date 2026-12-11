@@ -118,7 +118,8 @@ if (navWrap) {
 
 /* ---------- Theme ---------- */
 // Base.astro sets data-theme before paint; here the toggle flips it and remembers the choice.
-// Without a stored choice the page is dark.
+// Without a stored choice the page is light. The key changed with the default, so earlier
+// visitors also start on the light version.
 const themeToggle = $<HTMLButtonElement>('[data-theme-toggle]');
 function applyTheme(theme: 'light' | 'dark') {
   root.dataset.theme = theme;
@@ -134,7 +135,7 @@ themeToggle?.addEventListener('click', () => {
   if (switching) return;
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
   try {
-    localStorage.setItem('cartium-theme-v2', next);
+    localStorage.setItem('cartium-theme-v3', next);
   } catch {}
   if (reduceMotion) {
     applyTheme(next);
@@ -684,7 +685,7 @@ function pricing() {
 /* ---------- Grid reveals ---------- */
 function reveals() {
   if (reduceMotion) return;
-  const groups = ['.tools .tool', '.ways-grid .way', '.plans .plan', '.faq-list .qa', '.rails-list .rail', '.verdicts .verdict-card', '.facts .fact', '.own-grid .own-card'];
+  const groups = ['.tools .tool', '.ways-grid .way', '.plans .plan', '.faq-list .qa', '.verdicts .verdict-card', '.own-grid .own-card'];
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
@@ -861,7 +862,7 @@ function fillText() {
 // Each figure counts up once from zero as the row arrives; tabular digits keep the width still.
 function factCount() {
   if (reduceMotion) return;
-  const nums = $$('.fact-num > span');
+  const nums = $$('.hero-fact-num > span');
   if (!nums.length) return;
   nums.forEach((el) => {
     const to = Number(el.textContent);

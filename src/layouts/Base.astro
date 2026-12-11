@@ -41,9 +41,9 @@ const jsonLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#111113" />
+    <meta name="theme-color" content="#f4f4f5" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Before first paint: the theme (the visitor's choice, else dark), and a reload always starts
+    <!-- Before first paint: the theme (the visitor's choice, else light), and a reload always starts
          at the top of the page rather than where the browser left it. -->
     <script is:inline>
       (function () {
@@ -52,9 +52,9 @@ const jsonLd = {
         if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
         var stored = null;
         try {
-          stored = localStorage.getItem('cartium-theme-v2');
+          stored = localStorage.getItem('cartium-theme-v3');
         } catch (e) {}
-        var dark = stored ? stored === 'dark' : true;
+        var dark = stored === 'dark';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.querySelector('meta[name="theme-color"]').content = dark ? '#111113' : '#f4f4f5';
       })();
