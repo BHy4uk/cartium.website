@@ -19,7 +19,7 @@ GSAP + ScrollTrigger, Lenis, без CSS-фреймворков. Подробно
 
 ## Где что
 
-- `src/pages/index.astro`: порядок секций. Nav, Hero, Facts, Rails, ChatStory, Demo, Launch, Showcase, Growth,
+- `src/pages/index.astro`: порядок секций. Nav, Hero (с цифрами и полосой оплат), ChatStory, Demo, Launch, Showcase, Growth,
   Ownership, Compare, Pricing, Faq, FinalCta, Footer, StickyCta. Разбор конкурента TGShop: `docs/COMPETITOR-tgshop.md`.
 - `src/config.ts`: все внешние ссылки, бот, тарифы (`PLANS`), пробный период. Цифры на странице берутся отсюда.
   `CHANNEL_URL` пока заглушка.
