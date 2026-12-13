@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { SUPPORT_HANDLE, SUPPORT_URL, CHANNEL_URL, DOCS_LINKS, DOCS_URL, LEGAL_LINKS } from '../config';
+import Icon from './Icon.astro';
+import { SUPPORT_HANDLE, SUPPORT_URL, CHANNEL_URL, DOCS_LINKS, DOCS_URL, LEGAL_LINKS, SOCIALS } from '../config';
 import { href, SELLER_PAGES, GUIDES, GUIDES_INDEX } from '../lib/site';
 
 const isHome = Astro.url.pathname === href('/');
@@ -62,7 +63,20 @@ const cols: { title: string; links: FooterLink[] }[] = [
     <div class="footer-top">
       <div class="footer-brand">
         <Logo />
-        <p class="footer-tag">Магазини в Telegram для малого бізнесу.</p>
+        <p class="footer-tag">Створіть свій Telegram-магазин.</p>
+        <ul class="footer-socials" aria-label="Cartium у соцмережах">
+          {SOCIALS.map((s) => (
+            <li>
+              {s.url ? (
+                <a class="footer-social" href={s.url} target="_blank" rel="noopener">
+                  <Icon name={s.icon} />{s.name}
+                </a>
+              ) : (
+                <span class="footer-social"><Icon name={s.icon} />{s.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
       <nav class="footer-cols" aria-label="Посилання в підвалі">
         {cols.map((c) => (
@@ -105,6 +119,35 @@ const cols: { title: string; links: FooterLink[] }[] = [
   .footer-tag {
     color: var(--muted);
     max-width: 24ch;
+  }
+  /* Cartium's own accounts as small pills under the tagline; one without a link yet is not clickable. */
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .footer-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 11px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition:
+      background-color 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+  a.footer-social:hover {
+    background: var(--hover-soft);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .footer-social :global(.icon) {
+    font-size: 1.1rem;
   }
   .footer-cols {
     display: grid;

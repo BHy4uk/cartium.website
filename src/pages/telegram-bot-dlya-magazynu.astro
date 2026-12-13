@@ -4,12 +4,12 @@ import Phone from '../components/Phone.astro';
 import Icon from '../components/Icon.astro';
 import { BOT_HANDLE, DOCS_LINKS, PLANS } from '../config';
 import { href } from '../lib/site';
-import catalog from '../assets/shots/shell-catalog.png';
+import catalog from '../assets/shots/store/catalog-banner.webp';
 import orders from '../assets/shots/orders-list.png';
 
 const title = 'Telegram-бот для магазину без програміста | Cartium';
 const description =
-  'Готовий бот-магазин у вашому Telegram: каталог, кошик, оплата і замовлення. Свій бот від @BotFather, без коду і без відсотка з продажів.';
+  'Готовий бот-магазин у вашому Telegram: каталог, кошик, оплата і замовлення. Бота Telegram створює сам за одне натискання, без коду і без відсотка з продажів.';
 const basic = PLANS.find((p) => p.id === 'basic')!;
 ---
 <Page
@@ -53,7 +53,8 @@ const basic = PLANS.find((p) => p.id === 'basic')!;
     <div class="prose">
       <p>
         Магазин працює у <strong>вашому власному боті</strong> з адресою на кшталт <code>t.me/urbanstyle_bot</code>.
-        Його створюєте ви в @BotFather за кілька хвилин, а Cartium лише підключається до нього за токеном.
+        Його створює Telegram прямо в застосунку, коли ви називаєте магазин: досить натиснути «Створити».
+        Бот записаний на ваш акаунт і є у вашому @BotFather у списку /mybots.
       </p>
       <ul>
         <li>Посилання на бота можна поставити в шапку Instagram, закріпити в каналі або надіслати клієнтам.</li>
@@ -61,8 +62,8 @@ const basic = PLANS.find((p) => p.id === 'basic')!;
         <li>Поруч немає чужих товарів, як на маркетплейсі, і Cartium не бере відсоток із продажів.</li>
       </ul>
       <p>
-        Токен бота безпечно надсилати: бот Cartium одразу видаляє повідомлення з ним і зберігає токен лише в
-        зашифрованому вигляді.
+        Якщо перестанете користуватися Cartium, бот залишиться у вас. А якщо бот у вас уже є, його можна
+        підключити токеном: він зберігається лише в зашифрованому вигляді.
       </p>
     </div>
   </section>
@@ -123,8 +124,8 @@ const basic = PLANS.find((p) => p.id === 'basic')!;
     </div>
     <div class="prose">
       <ol>
-        <li>Відкрийте <a href={`https://t.me/${BOT_HANDLE}?start=connect`} target="_blank" rel="noopener" data-track="create_store" data-cta-location="bot_page_steps">@{BOT_HANDLE}</a> і введіть назву магазину.</li>
-        <li>Створіть бота в @BotFather командою <code>/newbot</code> і надішліть його токен боту Cartium.</li>
+        <li>Відкрийте <a href={`https://t.me/${BOT_HANDLE}?start=connect`} target="_blank" rel="noopener" data-track="create_store" data-cta-location="bot_page_steps">@{BOT_HANDLE}</a> і натисніть <strong>Створити магазин</strong>.</li>
+        <li>Введіть назву магазину. Telegram покаже нового бота з цією назвою: натисніть <strong>Створити</strong>, і бот підключиться сам.</li>
         <li>Відкрийте свого бота, натисніть <strong>🛍 Магазин</strong> і перейдіть у <strong>Керування</strong>.</li>
         <li>Додайте категорії й товари, увімкніть оплату і доставку.</li>
       </ol>

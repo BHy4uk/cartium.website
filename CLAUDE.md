@@ -19,9 +19,10 @@ GSAP + ScrollTrigger, Lenis, без CSS-фреймворков. Подробно
 
 ## Где что
 
-- `src/pages/index.astro`: порядок секций. Nav, Hero (с цифрами и полосой оплат), ChatStory, Demo, Launch, Showcase, Growth,
+- `src/pages/index.astro`: порядок секций. Nav, Hero (с цифрами и полосой оплат), WhyTelegram («Чому Telegram»: 3 цифры с источниками, проверены 2026-12-13), ChatStory, Demo, Launch, Together («Перші 20 магазинів», `FOUNDERS_TAKEN` у config: занято 2, вільно 18; та сама плашка над заголовком у Hero), Showcase, Growth,
   Ownership, Compare, Pricing, Faq, FinalCta, Footer, StickyCta. Разбор конкурента TGShop: `docs/COMPETITOR-tgshop.md`.
-- `src/config.ts`: все внешние ссылки, бот, тарифы (`PLANS`), пробный период. Цифры на странице берутся отсюда.
+- `src/config.ts`: все внешние ссылки, бот, тарифы (`PLANS`), пробный период (`TRIAL_DAYS`, готовые строки
+  `TRIAL` «21 день» и `TRIAL_AFTER` «21 дня»), `PILOT_SHOPS`. Цифры на странице берутся отсюда. Гривни по курсу НБУ: `src/lib/uah.ts`.
   `CHANNEL_URL` пока заглушка.
 - `src/styles/global.css`: токены (светлая тема в `:root`, тёмная в `:root[data-theme='dark']`, графитовые
   секции `.stage`, `.paper` для светлых карточек), рамка iPhone, кнопки, типографика.
@@ -44,3 +45,8 @@ GSAP + ScrollTrigger, Lenis, без CSS-фреймворков. Подробно
   и свет `.aura` / `--stage-glow` на графитовых сценах. Ховеры и нейтральные переключатели остаются
   серыми (`--hover-soft`). Новые места брать из токенов `--accent*`, не хардкодить цвет.
 - Учитывать `prefers-reduced-motion`: анимации в `main.ts` уже выключаются, новые тоже должны.
+
+## Маркетинг (посты, визуал, студия)
+
+Перед любой задачей по постам, визуалу или студии прочитать `marketing/HANDOFF.md`: текущий стиль, решения
+владельца, скриншоты (`marketing/handoff/`), аудит и где лежат генераторы.

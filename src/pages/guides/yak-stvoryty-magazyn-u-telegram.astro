@@ -2,17 +2,17 @@
 import Page from '../../layouts/Page.astro';
 import Phone from '../../components/Phone.astro';
 import Icon from '../../components/Icon.astro';
-import { BOT_HANDLE, DOCS_LINKS, DOCS_URL, PLANS, TRIAL_DAYS } from '../../config';
+import { BOT_HANDLE, DOCS_LINKS, DOCS_URL, PLANS, TRIAL } from '../../config';
 import { href } from '../../lib/site';
 import variants from '../../assets/shots/product-create-variants.png';
 import appearance from '../../assets/shots/appearance.webp';
 
 const title = 'Як створити магазин у Telegram: покрокова інструкція';
 const description =
-  'Від бота в @BotFather до першого оплаченого замовлення: каталог, оплата LiqPay чи mono, доставка Новою поштою. Покроково, з екранами.';
+  'Від першого натискання в боті Cartium до першого оплаченого замовлення: каталог, оплата LiqPay чи mono, доставка Новою поштою. Покроково, з екранами.';
 // Bump when the steps change; it feeds Article.dateModified.
 const published = '2026-12-09';
-const modified = '2026-12-09';
+const modified = '2026-12-12';
 const basic = PLANS.find((p) => p.id === 'basic')!;
 
 const site = Astro.site!;
@@ -36,12 +36,12 @@ const steps = [
   {
     t: 'Створіть магазин у боті Cartium',
     time: '≈ 5 хв',
-    body: `Відкрийте @${BOT_HANDLE} і натисніть Start. Бот попросить назву магазину і токен вашого Telegram-бота.`,
+    body: `Відкрийте @${BOT_HANDLE}, натисніть Start, а потім «🚀 Створити магазин». Введіть назву: під нею форма покаже адресу бота, наприклад urbanstyle_bot. Натисніть «Створити магазин», Telegram покаже нового бота, натисніть «Створити», і він підключиться сам. Бот записаний на ваш акаунт і є у вашому @BotFather у списку /mybots.`,
   },
   {
-    t: 'Отримайте токен у @BotFather',
+    t: 'Або підключіть бота, який уже є',
     time: '≈ 2 хв',
-    body: 'Надішліть @BotFather команду /newbot, введіть назву (її видно в чатах) і username латиницею із закінченням bot, наприклад urbanstyle_bot. Скопіюйте токен і надішліть боту Cartium. Повідомлення з токеном бот одразу видалить.',
+    body: 'Унизу форми натисніть «У мене вже є бот». У @BotFather надішліть /mybots, виберіть бота, натисніть API Token і скопіюйте токен. Вставте його в поле «Токен бота» і натисніть «Підключити». Токен зберігається зашифрованим.',
   },
   {
     t: 'Відкрийте панель керування',
@@ -85,7 +85,7 @@ const steps = [
   schema={[article]}
   eyebrow="Гайд · близько години"
   h1="Як створити магазин у Telegram"
-  lead="Покроково: від бота в @BotFather до першого оплаченого замовлення з ТТН Нової пошти. Без програміста, з телефона."
+  lead="Покроково: від першого натискання в боті до першого оплаченого замовлення з ТТН Нової пошти. Без програміста, з телефона."
   ctaLocation="guide_create_shop"
 >
   <section class="block container" aria-labelledby="g1">
@@ -177,7 +177,7 @@ const steps = [
     </div>
     <div class="prose">
       <p>
-        Перші {TRIAL_DAYS} днів безкоштовно, картка не потрібна. Далі тарифи від ${basic.monthly} на місяць, без відсотка
+        {TRIAL} безкоштовно, картка не потрібна. Далі тарифи від ${basic.monthly} на місяць, без відсотка
         з продажів. Комісію за онлайн-оплату бере ваш банк чи платіжний сервіс за своїми умовами.
       </p>
       <p><a href={href('/#pricing')}>Порівняти тарифи</a></p>

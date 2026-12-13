@@ -53,30 +53,27 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
 <section class="story stage" id="story" aria-labelledby="story-title" data-story data-stage>
   <div class="container">
     <div class="story-grid" data-story-grid>
+      <!-- One message, said once: the counts in the headline, the time under each phone's name. -->
       <div class="story-copy">
-        <div class="story-head">
-          <h2 id="story-title" class="display h2">Хочете побачити різницю?</h2>
-          <p class="lead">Один і той самий продаж від першого повідомлення до&nbsp;ТТН.</p>
-        </div>
-        <p class="story-claim">
+        <h2 id="story-title" class="display story-claim">
           <span class="claim-line" data-claim>У директі <b>{chat.length}</b>&nbsp;повідомлень.</span>
           <span class="claim-line claim-line--cartium" data-claim>У Cartium <b>{taps.length}</b>&nbsp;дії.</span>
-        </p>
-        <p class="story-note" data-claim>Від першого повідомлення до ТТН: 2&nbsp;год 47&nbsp;хв у&nbsp;директі і 3&nbsp;хв у&nbsp;Cartium.</p>
+        </h2>
+        <p class="lead story-lead" data-claim>Один і той самий продаж, від першого повідомлення до&nbsp;ТТН.</p>
       </div>
 
       <!-- The direct chat, drawn like Instagram's dark Direct screen (no Instagram logo). -->
       <div class="story-col">
       <p class="story-label" data-story-label>
-        <b>Обробка замовлень власноруч</b>
-        <span class="story-chip">{chat.length} повідомлень · 2&nbsp;год 47&nbsp;хв</span>
+        <b>Вручну в директі</b>
+        <span class="story-chip"><Icon name="clock" /> 2&nbsp;год 47&nbsp;хв</span>
       </p>
       <figure class="ig" data-ig aria-label={`Переписка в Instagram Direct, ${chat.length} повідомлень`}>
         <header class="ig-head" aria-hidden="true">
           <Icon name="caret-left" />
           <span class="ig-avatar" set:html={avatar} />
           <span class="ig-who">
-            <span class="ig-name">unknown</span>
+            <span class="ig-name">Олена Мельник</span>
           </span>
           <span class="ig-tools"><Icon name="phone" /><Icon name="video-camera" /></span>
         </header>
@@ -115,11 +112,10 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
            check out, pay with Apple Pay. Drawn after the real Mini App screens. -->
       <div class="story-col">
       <p class="story-label story-label--cartium" data-story-label>
-        <b>Магазин, створений через Cartium</b>
-        <span class="story-chip">{taps.length} дії · 3&nbsp;хв</span>
+        <b>Через Cartium</b>
+        <span class="story-chip"><Icon name="clock" /> 3&nbsp;хв</span>
       </p>
       <div class="tg-wrap glow-host">
-      <div class="aura glow story-aura" data-story-aura data-glow-for="[data-tg]" aria-hidden="true"></div>
       <figure class="tg" data-tg aria-label="Та сама покупка в магазині Cartium у Telegram: додати в кошик, оформити замовлення, сплатити Apple Pay">
         <div class="tg-status" aria-hidden="true">
           <time data-tg-time>10:02</time>
@@ -134,7 +130,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
           <span class="tg-sys"><i></i><i></i><i></i><b></b></span>
         </div>
         <div class="tg-bar" aria-hidden="true">
-          <span class="tg-pill"><Icon name="x" /> Close</span>
+          <span class="tg-pill"><Icon name="x" /> Закрити</span>
           <span class="tg-pill tg-pill--menu"><Icon name="caret-down" /><i class="tg-dots"></i></span>
         </div>
         <div class="tg-app" aria-hidden="true">
@@ -217,7 +213,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
     /* Both phones share one type size, scaled so the whole chat fits under the nav on a laptop. */
     --ig-fs: clamp(11px, calc((100svh - 400px) / 35), 14px);
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.16fr) minmax(0, 0.94fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.92fr);
     align-items: stretch;
     gap: clamp(20px, 2.6vw, 40px);
   }
@@ -250,7 +246,10 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
   }
   .story-chip {
     flex: none;
-    padding: 5px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 10px;
     border-radius: var(--r-pill);
     background: rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 0 0 1px var(--line);
@@ -273,37 +272,22 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: clamp(20px, 2.4vw, 32px);
+    gap: clamp(16px, 2vw, 24px);
   }
-  .story-head {
-    display: grid;
-    gap: 16px;
-  }
-  .story-head .h2 {
-    max-width: 12ch;
-    font-size: clamp(2rem, 1.2rem + 2.2vw, 3.2rem);
-  }
-  .story-head .lead {
-    max-width: 34ch;
-    font-size: 1.02rem;
-  }
+  /* The headline is the claim itself: what the chat costs, then what Cartium costs. */
   .story-claim {
     display: grid;
-    gap: 4px;
-    padding-top: clamp(16px, 2vw, 24px);
-    border-top: 1px solid var(--line);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
+    gap: 2px;
+    font-size: clamp(2rem, 1rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
   }
   .claim-line {
     display: block;
-    color: var(--ink-2);
+    color: var(--ink);
   }
   .claim-line b {
-    color: var(--ink);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -311,11 +295,9 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
   .claim-line--cartium b {
     color: var(--accent-text);
   }
-  .story-note {
-    max-width: 32ch;
-    color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.45;
+  .story-lead {
+    max-width: 30ch;
+    font-size: 1.02rem;
   }
 
   /* ---------- Instagram Direct, dark ----------
@@ -509,7 +491,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
     font-size: var(--ig-fs);
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-      0 40px 90px -50px var(--accent-glow);
+      0 40px 90px -50px var(--shadow-tint);
     overflow: hidden;
     isolation: isolate;
   }
@@ -963,7 +945,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
     background: var(--violet);
     color: #fff;
     font-size: 1.3em;
-    box-shadow: 0 16px 40px -12px var(--accent-glow);
+    box-shadow: 0 16px 40px -12px var(--shadow-tint);
   }
   .tg-done b {
     font-size: 1.4em;
@@ -1056,6 +1038,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
   /* Tablets: the claim runs across the top, the two sales sit side by side under it. */
   @media (max-width: 1180px) {
     .story-grid {
+      --ig-fs: 13px;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
     .story-copy {
@@ -1063,17 +1046,7 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       align-items: end;
-      gap: 20px 40px;
-    }
-    .story-head {
-      grid-row: 1 / span 2;
-    }
-    .story-claim {
-      padding-top: 0;
-      border-top: 0;
-    }
-    .story-grid {
-      --ig-fs: 13px;
+      gap: 16px 40px;
     }
   }
 
@@ -1082,13 +1055,6 @@ const applePay = applePayLogo.replace('<svg ', '<svg aria-hidden="true" focusabl
     .story-grid,
     .story-copy {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .story-head {
-      grid-row: auto;
-    }
-    .story-claim {
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
     }
     .ig {
       border-radius: 26px;

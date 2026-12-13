@@ -1,0 +1,292 @@
+---
+import Icon from './Icon.astro';
+
+// Why a shop in Telegram at all: the buyers are already there, and the shop is a new format
+// (a Mini App inside the messenger, not a site or an app to install). Every number is a published
+// survey or an official statement, named and linked under the figure; checked 2026-12-13.
+// Rating Group asked about use, Ipsos about the main news source: two different questions.
+const stats = [
+  {
+    num: '67',
+    unit: '%',
+    text: 'українців користуються Telegram',
+    source: '«Рейтинг», лютий 2026',
+    href: 'https://tsn.ua/ukrayina/blokuvannia-telegram-v-ukrayini-rezultaty-novoho-opytuvannia-3033410.html',
+  },
+  {
+    num: '62',
+    unit: '%',
+    text: 'називають Telegram головним джерелом новин',
+    source: 'Ipsos, листопад 2025',
+    href: 'https://dev.ua/news/telegram-stav-holovnym-dzherelom-novyn-dlia-ukraintsiv-u-2025-rotsi-doslidzhennia-ipsos-1767529710',
+  },
+  {
+    num: '1',
+    unit: 'млрд+',
+    text: 'людей щомісяця в Telegram по всьому світу',
+    source: 'Павло Дуров, березень 2025',
+    href: 'https://techcrunch.com/2025/03/19/telegram-founder-pavel-durov-says-app-now-has-1b-users-calls-whatsapp-a-cheap-watered-down-imitation',
+  },
+];
+// What is new about the format, in the buyer's terms.
+const points = [
+  { icon: 'hand-tap', title: 'Один дотик до вітрини', text: 'З чату, каналу чи посилання в біо. Нічого не треба встановлювати.' },
+  { icon: 'squares-four', title: 'Повноцінний магазин у месенджері', text: 'Telegram Mini App: каталог, кошик і оплата, а не бот з кнопками.' },
+  { icon: 'bell-ringing', title: 'Повідомлення доходять', text: 'Статус замовлення й розсилки приходять у чат, а не губляться в стрічці.' },
+];
+// Owner, 2026-12-13: say plainly that any shop fits. Catalogue, variants, cart, payment and delivery
+// do not depend on what is sold, so the list is examples, closed by «що продаєте ви».
+// wide: shown from tablet up, phones keep the list to two short screens' worth.
+const kinds: { icon: string; label: string; wide?: boolean }[] = [
+  { icon: 't-shirt', label: 'Одяг' },
+  { icon: 'sneaker', label: 'Взуття' },
+  { icon: 'drop', label: 'Косметика' },
+  { icon: 'diamond', label: 'Прикраси' },
+  { icon: 'scissors', label: 'Хендмейд' },
+  { icon: 'armchair', label: 'Для дому' },
+  { icon: 'device-mobile', label: 'Техніка' },
+  { icon: 'baby', label: 'Дитячі товари' },
+  { icon: 'paw-print', label: 'Зоотовари' },
+  { icon: 'flower-tulip', label: 'Квіти' },
+  { icon: 'cake', label: 'Солодощі', wide: true },
+  { icon: 'book-open', label: 'Книги', wide: true },
+  { icon: 'barbell', label: 'Спорт', wide: true },
+  { icon: 'car-profile', label: 'Автотовари', wide: true },
+  { icon: 'gift', label: 'Подарунки' },
+];
+---
+<section class="section why" id="why" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="pill"><Icon name="telegram-logo" /> Чому Telegram</p>
+      <h2 id="why-title" class="display h2">Ваші покупці вже в&nbsp;Telegram. Тепер там буде і&nbsp;ваш магазин.</h2>
+      <p class="lead">Не сайт, який треба шукати, і не застосунок, який треба встановлювати. Магазин відкривається там, де людина й так проводить день.</p>
+    </div>
+
+    <ul class="why-stats">
+      {stats.map((s) => (
+        <li class="why-stat">
+          <p class="why-num display"><span>{s.num}</span><small>{s.unit}</small></p>
+          <p class="why-text">{s.text}</p>
+          <a class="why-src" href={s.href} target="_blank" rel="noopener">{s.source}<Icon name="arrow-up-right" /></a>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="why-points">
+      {points.map((p) => (
+        <li class="why-point">
+          <span class="why-ico" aria-hidden="true"><Icon name={p.icon} /></span>
+          <h3 class="why-point-title">{p.title}</h3>
+          <p class="body-muted">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="why-any" aria-labelledby="why-any-title">
+      <div class="why-any-copy">
+        <h3 id="why-any-title" class="why-any-title">Підходить для <span class="nowrap">будь-якого</span> магазину</h3>
+        <p class="body-muted">Сукні чи запчастини, свічки ручної роботи чи техніка: каталог з розмірами й варіантами, кошик, оплата й доставка працюють однаково для будь-якого товару.</p>
+      </div>
+      <ul class="why-kinds" aria-label="Що продають у Cartium">
+        {kinds.map((k) => (
+          <li class:list={['why-kind', { 'why-kind--wide': k.wide }]}><Icon name={k.icon} /> {k.label}</li>
+        ))}
+        <li class="why-kind why-kind--yours"><Icon name="plus" /> і те, що продаєте ви</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why .pill {
+    justify-self: start;
+  }
+  /* Three figures as the evidence, then what is new about the format. */
+  .why-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 20px);
+  }
+  .why-stat {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    padding: clamp(22px, 2.4vw, 32px);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-soft);
+  }
+  .why-num {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: clamp(3.2rem, 2rem + 4vw, 5.4rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .why-num small {
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+  .why-text {
+    max-width: 18ch;
+    color: var(--ink);
+    font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.2rem);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .why-src {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 0.84rem;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    transition: color 0.2s var(--ease-out);
+  }
+  .why-src:hover {
+    color: var(--ink);
+  }
+  .why-src :global(.icon) {
+    font-size: 0.9em;
+  }
+
+  /* Any shop fits: a calm card of example categories, the last chip left open for the visitor. */
+  .why-any {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(20px, 3vw, 48px);
+    margin-top: clamp(36px, 4vw, 56px);
+    padding: clamp(22px, 2.8vw, 40px);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-soft);
+  }
+  .why-any-title {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .why-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .why-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: var(--r-pill);
+    background: var(--bg-raise);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .why-kind :global(.icon) {
+    color: var(--ink-2);
+    font-size: 1.1em;
+  }
+  .why-kind--yours {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--line-strong);
+    outline-offset: -1px;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .why-any {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .why-kind {
+      padding: 7px 12px;
+      font-size: 0.88rem;
+    }
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    .why-kind--wide {
+      display: none;
+    }
+  }
+
+  .why-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 2.6vw, 40px);
+    margin-top: clamp(36px, 4vw, 56px);
+    padding-top: clamp(28px, 3vw, 40px);
+    border-top: 1px solid var(--line);
+  }
+  .why-point {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 14px;
+    align-content: start;
+  }
+  .why-ico {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-size: 1.2rem;
+  }
+  .why-point-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    padding-top: 2px;
+  }
+
+  @media (max-width: 860px) {
+    .why-stats,
+    .why-points {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .why-stat {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 6px 18px;
+    }
+    .why-num {
+      grid-row: span 2;
+      min-width: 3.4ch;
+    }
+    .why-text {
+      max-width: none;
+    }
+  }
+</style>

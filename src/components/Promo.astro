@@ -1,0 +1,259 @@
+---
+import Icon from './Icon.astro';
+import { PLANS, YEARLY_DISCOUNT, LAUNCH_PROMO_UNTIL, PILOT_SHOPS, dayMonthUk, promoEndsAt } from '../config';
+import { href } from '../lib/site';
+
+// Launch prices for the yearly plans. Not a banner over the first screen: a small card that comes in
+// once the visitor has read a while, stays out of the pricing section (it already shows the same
+// thing), and once closed keeps away for two weeks. The figure is Pro per month on a yearly plan,
+// because "$16 a month" answers "is it expensive?" better than "−20%".
+const pro = PLANS.find((p) => p.id === 'pro')!;
+const perMonth = pro.yearly / 12;
+const until = LAUNCH_PROMO_UNTIL ? ` до ${dayMonthUk(LAUNCH_PROMO_UNTIL)}` : '';
+const endsAt = LAUNCH_PROMO_UNTIL ? promoEndsAt(LAUNCH_PROMO_UNTIL) : 0;
+---
+<aside class="promo" data-launch-promo data-ends={endsAt || undefined} hidden aria-labelledby="promo-title">
+  <div class="promo-card">
+    <button type="button" class="promo-close" data-lp-close aria-label="Закрити">
+      <Icon name="x" />
+    </button>
+    <p class="promo-kicker"><span class="promo-dot" aria-hidden="true"></span> Ціни запуску{until}</p>
+    <p id="promo-title" class="promo-title">Pro за ${perMonth} на місяць при оплаті за рік</p>
+    <p class="promo-text">
+      Ми щойно запустились, тому річна оплата зараз на {YEARLY_DISCOUNT}% вигідніша. А перші {PILOT_SHOPS} магазинів зберігають цю ціну, поки підписка активна.
+    </p>
+    <a class="promo-link" href={href('/#pricing')} data-lp-link>
+      Подивитися тарифи <Icon name="arrow-right" />
+    </a>
+  </div>
+</aside>
+
+<style>
+  .promo {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: var(--z-sticky-cta);
+    width: min(340px, calc(100vw - 40px));
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.6s var(--ease-spring),
+      bottom 0.5s var(--ease-spring);
+  }
+  .promo[hidden] {
+    display: none;
+  }
+  .promo.is-open {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .promo-card {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 18px 20px 16px;
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 24px 60px -24px rgba(0, 0, 0, 0.45);
+  }
+  .promo-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--muted);
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out);
+  }
+  .promo-close:hover,
+  .promo-close:focus-visible {
+    background: var(--hover-soft);
+    color: var(--ink);
+  }
+  .promo-close :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .promo-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 36px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .promo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .promo-title {
+    padding-right: 24px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.08rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .promo-text {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .promo-link {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .promo-link :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: translate 0.3s var(--ease-spring);
+  }
+  .promo-link:hover :global(svg) {
+    translate: 3px 0;
+  }
+
+  /* Phones: full width at the bottom, lifted over the sticky "Створити магазин" bar when it shows. */
+  @media (max-width: 760px) {
+    .promo {
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: auto;
+    }
+    :global(:root:has(.sticky-cta.is-visible)) .promo {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+    .promo-card {
+      padding: 14px 16px 12px;
+      gap: 4px;
+    }
+    .promo-text {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .promo {
+      transform: none;
+      transition: opacity 0.2s linear;
+    }
+  }
+</style>
+
+<script>
+  // When to show: after 12 s on the page and a scroll past the first screen, never over the cookie
+  // question or the pricing section. Closing it, or following the link, keeps it away for 14 days.
+  const KEY = 'cartium-promo-closed';
+  const DAYS_14 = 14 * 864e5;
+  const el = document.querySelector<HTMLElement>('[data-launch-promo]');
+
+  const track = (event: string) => (window as { cartiumTrack?: (e: string, p?: object) => void }).cartiumTrack?.(event, { promo_id: 'launch_yearly' });
+
+  function closedRecently() {
+    try {
+      const t = Number(localStorage.getItem(KEY));
+      return Boolean(t) && Date.now() - t < DAYS_14;
+    } catch {
+      return false;
+    }
+  }
+  function remember() {
+    try {
+      localStorage.setItem(KEY, String(Date.now()));
+    } catch {}
+  }
+
+  // The site is static: a page built before the deadline must still stop showing the card after it.
+  const expired = Boolean(el?.dataset.ends) && Date.now() > Number(el?.dataset.ends);
+
+  if (el && !expired && !closedRecently()) {
+    let ready = false;
+    let scrolled = false;
+    let inPricing = false;
+    let shown = false;
+    let dismissed = false;
+
+    const consentOpen = () => document.querySelector('[data-consent].is-open') !== null;
+    const sync = () => {
+      const open = ready && scrolled && !inPricing && !dismissed && !consentOpen();
+      if (open && !shown) {
+        shown = true;
+        track('promo_view');
+      }
+      if (open && el.hidden) {
+        el.hidden = false;
+        void el.offsetWidth; // let the hidden state paint once, so the card slides in
+      }
+      el.classList.toggle('is-open', open);
+    };
+
+    window.setTimeout(() => {
+      ready = true;
+      sync();
+    }, 12000);
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.9) {
+        scrolled = true;
+        window.removeEventListener('scroll', onScroll);
+        sync();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const pricing = document.getElementById('pricing');
+    if (pricing)
+      new IntersectionObserver(([e]) => {
+        inPricing = e.isIntersecting;
+        sync();
+      }).observe(pricing);
+
+    // The cookie question comes first; the card waits until it is answered.
+    const consent = document.querySelector('[data-consent]');
+    if (consent) new MutationObserver(sync).observe(consent, { attributes: true, attributeFilter: ['class', 'hidden'] });
+
+    const close = () => {
+      dismissed = true;
+      remember();
+      sync();
+      window.setTimeout(() => (el.hidden = true), 600);
+    };
+    el.querySelector('[data-lp-close]')?.addEventListener('click', () => {
+      track('promo_close');
+      close();
+    });
+    el.querySelector('[data-lp-link]')?.addEventListener('click', () => {
+      track('promo_click');
+      // Open the prices on the yearly tab: here straight away, on another page once it loads (main.ts).
+      const yearly = document.querySelector<HTMLElement>('[data-pricing] [data-period="yearly"]');
+      if (yearly) yearly.click();
+      else
+        try {
+          sessionStorage.setItem('cartium-period', 'yearly');
+        } catch {}
+      close();
+    });
+  }
+</script>

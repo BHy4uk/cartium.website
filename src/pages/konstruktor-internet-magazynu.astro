@@ -2,13 +2,13 @@
 import Page from '../layouts/Page.astro';
 import Phone from '../components/Phone.astro';
 import Icon from '../components/Icon.astro';
-import { PLANS, TRIAL_DAYS } from '../config';
+import { PLANS, TRIAL } from '../config';
 import { href } from '../lib/site';
 import appearance from '../assets/shots/appearance.webp';
 import orders from '../assets/shots/orders-list.png';
 
 const title = 'Конструктор інтернет-магазину в Telegram | Cartium';
-const description = `Конструктор магазину, який збирається в Telegram-боті: шаблони вітрини, каталог, оплата і Нова пошта без коду. ${TRIAL_DAYS} днів безкоштовно, без відсотка з продажів.`;
+const description = `Конструктор магазину, який збирається в Telegram-боті: шаблони вітрини, каталог, оплата і Нова пошта без коду. ${TRIAL} безкоштовно, без відсотка з продажів.`;
 const basic = PLANS.find((p) => p.id === 'basic')!;
 
 const blocks = [
@@ -88,7 +88,7 @@ const blocks = [
     </div>
     <div class="prose">
       <p>
-        {TRIAL_DAYS} днів безкоштовно, без картки. Далі від ${basic.monthly} на місяць, фіксовано і без відсотка з
+        {TRIAL} безкоштовно, без картки. Далі від ${basic.monthly} на місяць, фіксовано і без відсотка з
         продажів.
       </p>
       <p><a href={href('/#pricing')}>Порівняти тарифи</a></p>

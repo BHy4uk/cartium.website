@@ -1,0 +1,413 @@
+---
+// The Cartium catalog as the app draws it, built in HTML instead of a screenshot so its type can be
+// set to read at the size of a phone on the page. Two layouts of the app's main screen: "banner"
+// (collection card over the product grid) and "full" (the full-screen collection picture). Sizes are
+// in cqw of the surrounding .iphone, so it keeps its proportions at any phone width; the screen
+// keeps the 780:1492 shape of the other screenshots, so phones side by side stay the same height.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import collage from '../assets/banners/collage.png';
+import drape from '../assets/banners/drape.jpg';
+import { STORE_PRODUCTS, STORE_CATS, STORE_PROMO, STORE_MARK, uah } from '../data/store';
+
+interface Props {
+  variant?: 'banner' | 'full';
+  eager?: boolean;
+  class?: string;
+}
+const { variant = 'banner', eager = false, class: className } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+<div class:list={['ss', `ss--${variant}`, className]} aria-hidden="true">
+  <p class="ss-promo">
+    <span>✦ {STORE_PROMO}</span>
+    <span>• {STORE_PROMO}</span>
+  </p>
+  <div class="ss-head">
+    <span class="ss-brand"><span class="ss-mark" set:html={STORE_MARK} />Cartium</span>
+    <span class="ss-btns"><span><Icon name="magnifying-glass" /></span><span><Icon name="sliders-horizontal" /></span></span>
+  </div>
+  <div class="ss-tabs">
+    {STORE_CATS.map((c, i) => <span class:list={['ss-tab', { 'is-on': i === 0 }]}>{c.label}</span>)}
+    <span class="ss-tabs-grid"><Icon name="squares-four" /></span>
+  </div>
+
+  {variant === 'banner' ? (
+    <Fragment>
+      <div class="ss-banner">
+        <Image src={drape} alt="" widths={[360, 720]} sizes="320px" loading={loading} class="ss-banner-img" />
+        <span class="ss-banner-copy">
+          <span class="ss-eyebrow">Cartium SS'27</span>
+          <span class="ss-banner-title">New collection</span>
+          <span class="ss-banner-sub">Доступна вже зараз</span>
+        </span>
+        <span class="ss-banner-go"><Icon name="arrow-right" /></span>
+      </div>
+      <ul class="ss-grid">
+        {STORE_PRODUCTS.map((p) => (
+          <li class="ss-card">
+            <Image src={p.photo} alt="" widths={[120, 240]} sizes="100px" loading={loading} class="ss-img" />
+            <span class="ss-name">{p.name}</span>
+            <span class="ss-price">{uah(p.price)}</span>
+            <span class="ss-add"><Icon name="plus" /></span>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  ) : (
+    <div class="ss-full">
+      <Image src={collage} alt="" widths={[400, 800]} sizes="340px" loading={loading} class="ss-full-img" />
+      <span class="ss-full-copy">
+        <span class="ss-eyebrow ss-eyebrow--wide">Cartium SS'27</span>
+        <span class="ss-full-title">Нова колекція</span>
+        <span class="ss-full-cta">Переглянути колекцію <Icon name="arrow-right" /></span>
+        <span class="ss-dots"><i></i><i></i><i></i></span>
+      </span>
+    </div>
+  )}
+
+  <div class="ss-nav">
+    <span class="ss-nav-item is-on"><Icon name="house-fill" /><span>Каталог</span></span>
+    <span class="ss-nav-item"><span class="ss-nav-icon"><Icon name="shopping-bag" /><b>3</b></span><span>Кошик</span></span>
+    <span class="ss-nav-item"><Icon name="receipt" /><span>Замовлення</span></span>
+    <span class="ss-nav-item"><Icon name="sliders-horizontal" /><span>Керування</span></span>
+  </div>
+</div>
+
+<style>
+  .ss {
+    --ss-bg: #f8f8fa;
+    --ss-tile: #f2f2f4;
+    --ss-ink: #111113;
+    --ss-pad: 3.3cqw;
+    position: relative;
+    width: 100%;
+    /* --ss-safe: room a host adds under the nav (the hero runs the picture under the home bar). */
+    height: calc(100cqw * 0.93 * 1492 / 780 + var(--ss-safe, 0px));
+    overflow: hidden;
+    background: var(--ss-bg);
+    color: var(--ss-ink);
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    text-align: left;
+  }
+  .ss-promo {
+    display: flex;
+    gap: 3cqw;
+    align-items: center;
+    height: 6.4cqw;
+    margin: 0;
+    padding: 0 3cqw;
+    overflow: hidden;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--ss-ink) 3%, var(--ss-bg));
+    font-size: 2.3cqw;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .ss-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3.4cqw var(--ss-pad) 0;
+  }
+  .ss-brand {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    font-size: 5.6cqw;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .ss-mark :global(svg) {
+    display: block;
+    width: 4.6cqw;
+    height: 4.6cqw;
+    fill: currentColor;
+  }
+  .ss-btns {
+    display: flex;
+    gap: 2.2cqw;
+  }
+  .ss-btns > span {
+    display: grid;
+    place-items: center;
+    width: 7.6cqw;
+    height: 7.6cqw;
+    border-radius: 2.2cqw;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.08);
+    font-size: 3.4cqw;
+  }
+  .ss-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4.4cqw;
+    height: 7.6cqw;
+    margin-top: 2.2cqw;
+    padding: 0 var(--ss-pad);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ss-tab {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 3.1cqw;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  .ss-tab.is-on {
+    font-weight: 700;
+    opacity: 1;
+  }
+  .ss-tab.is-on::after {
+    content: '';
+    position: absolute;
+    left: -0.4cqw;
+    right: -0.4cqw;
+    bottom: 0;
+    height: 0.45cqw;
+    border-radius: 1cqw;
+    background: var(--ss-ink);
+  }
+  .ss-tabs-grid {
+    margin-left: auto;
+    font-size: 3.6cqw;
+    display: grid;
+  }
+
+  .ss-banner {
+    position: relative;
+    height: 25cqw;
+    margin: 2.8cqw var(--ss-pad) 0;
+    border-radius: 2.8cqw;
+    overflow: hidden;
+    background: #1b1b1d;
+    color: #fff;
+  }
+  .ss-banner :global(.ss-banner-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ss-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(10, 10, 12, 0.92), rgba(10, 10, 12, 0.6) 48%, rgba(10, 10, 12, 0.1));
+  }
+  .ss-banner-copy {
+    position: absolute;
+    z-index: 2;
+    left: 5.4cqw;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 0.9cqw;
+  }
+  .ss-eyebrow {
+    font-size: 2.8cqw;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .ss-banner-title {
+    font-size: 5.2cqw;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .ss-banner-sub {
+    font-size: 2.8cqw;
+    opacity: 0.86;
+  }
+  .ss-banner-go {
+    position: absolute;
+    z-index: 2;
+    right: 3.8cqw;
+    bottom: 3.4cqw;
+    display: grid;
+    place-items: center;
+    width: 6.6cqw;
+    height: 6.6cqw;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    font-size: 3cqw;
+  }
+
+  .ss-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2cqw;
+    margin: 2.8cqw 0 0;
+    padding: 0 var(--ss-pad);
+    list-style: none;
+  }
+  .ss-card {
+    position: relative;
+    display: grid;
+    border-radius: 2.8cqw;
+    background: var(--ss-tile);
+    padding: 0.8cqw 1.6cqw 2cqw;
+  }
+  .ss-card :global(.ss-img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 0.9;
+    object-fit: contain;
+    margin-bottom: 0.8cqw;
+  }
+  .ss-name {
+    font-size: 3.2cqw;
+    line-height: 1.2;
+  }
+  .ss-price {
+    font-size: 3.6cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .ss-add {
+    position: absolute;
+    right: 1.4cqw;
+    bottom: 2cqw;
+    display: grid;
+    place-items: center;
+    width: 5.4cqw;
+    height: 5.4cqw;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.1);
+    font-size: 2.8cqw;
+  }
+
+  .ss-full {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 27.4cqw;
+    bottom: 0;
+    overflow: hidden;
+    background: #1b1b1d;
+    color: #fff;
+  }
+  .ss-full :global(.ss-full-img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  .ss-full::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(20, 20, 22, 0.55) 68%, rgba(20, 20, 22, 0.85));
+  }
+  .ss-full-copy {
+    position: absolute;
+    z-index: 1;
+    left: 6.8cqw;
+    right: 6.8cqw;
+    bottom: calc(24cqw + var(--ss-safe, 0px));
+    display: grid;
+    justify-items: start;
+    gap: 2cqw;
+  }
+  .ss-eyebrow--wide {
+    font-size: 2.6cqw;
+    letter-spacing: 0.22em;
+  }
+  .ss-full-title {
+    font-size: 6.8cqw;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .ss-full-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2cqw;
+    height: 8.6cqw;
+    margin-top: 1.2cqw;
+    padding: 0 4cqw;
+    border-radius: 99px;
+    background: #fff;
+    color: #111;
+    font-size: 2.4cqw;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .ss-dots {
+    justify-self: center;
+    display: flex;
+    gap: 1.2cqw;
+    margin-top: 2.4cqw;
+  }
+  .ss-dots i {
+    width: 1.5cqw;
+    height: 1.5cqw;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .ss-dots i:first-child {
+    background: #fff;
+  }
+
+  .ss-nav {
+    position: absolute;
+    z-index: 3;
+    left: var(--ss-pad);
+    right: var(--ss-pad);
+    bottom: calc(2cqw + var(--ss-safe, 0px));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: 13.5cqw;
+    padding: 1cqw;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 0 0 1px rgba(17, 17, 19, 0.06),
+      0 2cqw 5cqw -2cqw rgba(0, 0, 0, 0.25);
+  }
+  .ss-nav-item {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.6cqw;
+    border-radius: 99px;
+    font-size: 2.8cqw;
+    font-weight: 500;
+  }
+  .ss-nav-item :global(.icon) {
+    font-size: 3.8cqw;
+  }
+  .ss-nav-item.is-on {
+    background: color-mix(in srgb, var(--ss-ink) 7%, #fff);
+    font-weight: 700;
+  }
+  .ss-nav-icon {
+    position: relative;
+    display: grid;
+  }
+  .ss-nav-icon b {
+    position: absolute;
+    top: -1.6cqw;
+    right: -2.4cqw;
+    display: grid;
+    place-items: center;
+    min-width: 3.4cqw;
+    height: 3.4cqw;
+    border-radius: 99px;
+    background: #e6e6ea;
+    font-size: 2cqw;
+    font-weight: 700;
+  }
+</style>

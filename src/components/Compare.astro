@@ -1,13 +1,14 @@
 ---
 import Icon from './Icon.astro';
-import { SIGNUP_URL, TRIAL_DAYS, PLANS } from '../config';
+import { SIGNUP_URL, TRIAL, PLANS } from '../config';
 
 // Shopify facts: shopify.com/pricing (Basic, third-party gateway fee) and the Shopify Payments
 // supported-countries list in Shopify Help (Ukraine is not on it), checked October 2026.
 // Shopify keeps two honest wins (own website with Google search, apps and themes).
 type Mark = 'yes' | 'part' | 'no';
 type Cell = { mark: Mark; text: string };
-type Row = { label: string; cartium: Cell; shopify: Cell; direct: Cell };
+// more: rows folded away on phones behind «Показати все порівняння», to keep the page short there.
+type Row = { label: string; cartium: Cell; shopify: Cell; direct: Cell; more?: boolean };
 
 const from = PLANS[0].monthly;
 const rows: Row[] = [
@@ -19,6 +20,7 @@ const rows: Row[] = [
   },
   {
     label: 'Запуск',
+    more: true,
     cartium: { mark: 'yes', text: 'За вечір, кнопками в боті' },
     shopify: { mark: 'part', text: 'Тема, домен і налаштування, українські сервіси через застосунки' },
     direct: { mark: 'yes', text: 'Одразу, але кожен продаж вручну' },
@@ -31,6 +33,7 @@ const rows: Row[] = [
   },
   {
     label: 'ТТН Нової пошти',
+    more: true,
     cartium: { mark: 'yes', text: 'Кнопкою з картки замовлення (Pro)' },
     shopify: { mark: 'part', text: 'Через окремий застосунок' },
     direct: { mark: 'no', text: 'Вручну, переписуючи адресу з чату' },
@@ -49,6 +52,7 @@ const rows: Row[] = [
   },
   {
     label: 'Інструменти росту',
+    more: true,
     cartium: { mark: 'yes', text: 'Вже всередині: промокоди, розсилки, кошик, AI-фото' },
     shopify: { mark: 'yes', text: 'Тисячі застосунків і тем' },
     direct: { mark: 'no', text: 'Немає' },
@@ -84,7 +88,6 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
     </div>
 
     <div class="compare-frame glow-host" data-rise>
-      <div class="aura glow" data-glow-for="th[data-col='cartium']" data-glow-span=".compare-table" aria-hidden="true"></div>
       <table class="compare-table" data-compare-table data-show="shopify">
         <caption class="sr-only">Порівняння Cartium, Shopify і продажів у директі</caption>
         <thead>
@@ -100,7 +103,7 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr class="c-row" data-compare-row>
+            <tr class="c-row" data-compare-row data-more={r.more ? '' : undefined}>
               <th scope="row" class="c-label">{r.label}</th>
               {cols.map((c) => {
                 const cell = r[c.id];
@@ -118,6 +121,9 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
         </tbody>
       </table>
     </div>
+    <button type="button" class="compare-more" aria-expanded="false" data-compare-more>
+      Показати все порівняння <Icon name="caret-down" />
+    </button>
 
     <div class="verdicts">
       <p class="verdict-card">
@@ -132,14 +138,24 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
     </div>
 
     <div class="compare-cta">
-      <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
+      <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener">
         Спробувати Cartium
         <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
       </a>
-      <p class="compare-note">{TRIAL_DAYS} днів безкоштовно.</p>
+      <p class="compare-note">{TRIAL} безкоштовно, усе з Pro.</p>
     </div>
   </div>
 </section>
+
+<script>
+  // Phones fold three rows of the table away; this opens them.
+  const more = document.querySelector<HTMLButtonElement>('[data-compare-more]');
+  more?.addEventListener('click', () => {
+    document.querySelector('[data-compare-table]')?.classList.add('is-open');
+    more.setAttribute('aria-expanded', 'true');
+    more.hidden = true;
+  });
+</script>
 
 <style>
   .rival {
@@ -253,22 +269,9 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
   .c-cartium.is-yes .c-mark {
     background: var(--accent);
     color: var(--on-accent);
-    box-shadow: 0 6px 16px -6px var(--accent-glow);
+    box-shadow: 0 6px 16px -6px var(--shadow-tint);
   }
   /* A soft violet light under the Cartium column. */
-  .compare-frame::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    bottom: 0;
-    left: 22%;
-    width: 26%;
-    background: radial-gradient(60% 50% at 50% 30%, var(--aura), transparent 70%);
-    filter: blur(40px);
-    opacity: 0.6;
-    pointer-events: none;
-  }
   .c-row {
     transition: background-color 0.3s var(--ease-out);
   }
@@ -316,7 +319,7 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
   .verdict-card--cartium {
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent),
-      0 30px 60px -36px var(--accent-glow);
+      0 30px 60px -36px var(--shadow-tint);
   }
   .verdict-card--cartium strong {
     color: var(--accent-text);
@@ -412,7 +415,30 @@ const markLabel: Record<Mark, string> = { yes: 'Так', part: 'Частково
   }
 
   /* Phones: Cartium against one rival at a time. */
+  .compare-more {
+    display: none;
+  }
   @media (max-width: 760px) {
+    .compare-table:not(.is-open) [data-more] {
+      display: none;
+    }
+    .compare-more {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .compare-more[hidden] {
+      display: none;
+    }
     .rival {
       display: flex;
       align-items: center;

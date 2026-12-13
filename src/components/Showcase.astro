@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import Device from './Device.astro';
-import catalog from '../assets/shots/shell-catalog.png';
+import catalog from '../assets/shots/store/catalog-banner.webp';
 import variants from '../assets/shots/product-create-variants.png';
 import payments from '../assets/shots/payments-list.webp';
 import orders from '../assets/shots/orders-list.png';
@@ -60,7 +60,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </div>
 
       <div class="sc-stage" id="sc-screen" role="tabpanel" aria-labelledby="sc-tab-0" aria-live="polite" data-sc-panel>
-<div class="aura glow" data-glow-for=".sc-device" aria-hidden="true"></div>
         <Device width="var(--dw)" class="sc-device">
           <div class="sc-stack">
             {cards.map((c, i) => (

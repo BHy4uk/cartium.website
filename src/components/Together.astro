@@ -1,0 +1,225 @@
+---
+import Icon from './Icon.astro';
+import { SIGNUP_URL, SUPPORT_URL, TRIAL, PILOT_SHOPS, FOUNDERS_TAKEN, FOUNDERS_LEFT } from '../config';
+
+// «Перші 20 магазинів» (owner, 2026-12-13; was «Магазини-засновники»): the first shops are partners, not discount customers.
+// A status with real terms instead of a price cut, so the offer does not cheapen the product. Every
+// term here is one the owner agreed to keep; sign-up goes to the support account.
+const perks = [
+  {
+    icon: 'rocket-launch',
+    title: 'Запуск разом з командою',
+    text: 'Створимо магазин, заведемо каталог, підключимо оплату й Нову пошту і разом пройдемо перше замовлення.',
+  },
+  {
+    icon: 'lock-key',
+    title: 'Ціна запуску закріплена за вами',
+    text: 'Тариф і ціна, з якими ви стартували, залишаються вашими, поки підписка активна.',
+  },
+  { icon: 'chats-circle', title: 'Прямий зв’язок з командою', text: 'Окремий чат з командою, де ви отримуєте відповідь першими.' },
+  {
+    icon: 'lightning',
+    title: 'Вплив на розвиток Cartium',
+    text: 'Ваші запити першими потрапляють у роботу, а нові функції ви отримуєте раніше за інших.',
+  },
+  {
+    icon: 'storefront',
+    title: 'Ваш магазин на сайті Cartium',
+    text: 'За вашою згодою покажемо ваш магазин на сайті, з посиланням на вашого бота.',
+  },
+  { icon: 'seal-check', title: `${TRIAL} з усіма можливостями Pro`, text: 'ТТН, імпорт каталогу, промокоди, розсилки й аналітика. Картка не потрібна.' },
+];
+const taken = Math.min(FOUNDERS_TAKEN, PILOT_SHOPS);
+---
+<section class="section together" id="together" aria-labelledby="together-title">
+  <div class="container">
+    <div class="together-card">
+      <div class="together-copy">
+        <p class="pill"><Icon name="users-three" /> Перші {PILOT_SHOPS} магазинів{taken > 0 && ` · вільно ${FOUNDERS_LEFT} з ${PILOT_SHOPS}`}</p>
+        <h2 id="together-title" class="display h2">Будьте з нами від самого початку</h2>
+        <p class="lead">
+          Cartium щойно запустився. Перші {PILOT_SHOPS} магазинів ми запускаємо разом з власниками, а їхній досвід
+          визначає пріоритети нашої розробки.
+        </p>
+        <p class="together-terms">Ці умови діють лише для перших {PILOT_SHOPS} магазинів.</p>
+        {taken > 0 && (
+          <div class="together-seats" role="img" aria-label={`Вільно ${FOUNDERS_LEFT} з ${PILOT_SHOPS} місць`}>
+            <span class="together-seats-bar"><span style={`width:${(taken / PILOT_SHOPS) * 100}%`} /></span>
+            <span class="together-seats-text">Вільно <b>{FOUNDERS_LEFT}</b> з {PILOT_SHOPS} місць</span>
+          </div>
+        )}
+        <div class="together-ctas">
+          <a class="btn btn-primary" href={SUPPORT_URL} target="_blank" rel="noopener">
+            Зайняти місце
+            <span class="btn-icon"><Icon name="telegram-logo" /></span>
+          </a>
+          <a class="btn btn-ghost" href={SIGNUP_URL} target="_blank" rel="noopener">Створити самостійно</a>
+        </div>
+        <p class="together-note">Від вас лише чесний відгук після першого місяця роботи.</p>
+      </div>
+
+      <ul class="together-perks" aria-label={`Що отримують перші ${PILOT_SHOPS} магазинів`}>
+        {perks.map((p) => (
+          <li class="together-perk">
+            <span class="together-ico" aria-hidden="true"><Icon name={p.icon} /></span>
+            <h3 class="together-perk-title">{p.title}</h3>
+            <p class="body-muted">{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .together {
+    padding-top: calc(var(--section-y) * 0.45);
+  }
+  .together-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 4vw, 64px);
+    padding: clamp(28px, 4vw, 56px);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      var(--shadow-soft);
+  }
+  .together-copy {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 20px;
+  }
+  .together-copy .pill {
+    background: var(--surface-2);
+  }
+  .together-terms {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  /* Places taken: violet, because it is the progress toward the next step. Shown only once some are. */
+  .together-seats {
+    display: grid;
+    gap: 8px;
+    width: min(100%, 360px);
+  }
+  .together-seats-bar {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+  .together-seats-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+  .together-seats-text {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .together-seats-text b {
+    color: var(--ink);
+  }
+  .together-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .together-note {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Six terms on a grey panel, two to a row: icon, title, one or two lines. */
+  .together-perks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border-radius: calc(var(--r-card) - 8px);
+    background: var(--surface-2);
+  }
+  .together-perk {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: clamp(16px, 1.8vw, 22px);
+    border-radius: calc(var(--r-card) - 14px);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .together-ico {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: var(--surface-2);
+  }
+  .together-ico :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .together-perk-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .together-perk .body-muted {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 960px) {
+    .together-card {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .together-card {
+      padding: 24px 18px;
+    }
+    .together-ctas,
+    .together-ctas .btn {
+      width: 100%;
+    }
+    .together-ctas .btn {
+      justify-content: center;
+    }
+    /* On a phone the terms become a plain list: icon on the left, text beside it, no grey panel. */
+    .together-perks {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 20px 0 0;
+      background: none;
+      border-radius: 0;
+      border-top: 1px solid var(--line);
+    }
+    .together-perk {
+      grid-template-columns: 36px minmax(0, 1fr);
+      column-gap: 12px;
+      row-gap: 2px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .together-ico {
+      grid-row: span 2;
+      width: 36px;
+      height: 36px;
+      margin: 0;
+    }
+    .together-ico :global(svg) {
+      width: 18px;
+      height: 18px;
+    }
+  }
+</style>

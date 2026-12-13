@@ -1,15 +1,37 @@
 ---
 import Icon from './Icon.astro';
-import { SIGNUP_URL, PLANS, TRIAL_DAYS, YEARLY_DISCOUNT } from '../config';
+import { SIGNUP_URL, PLANS, TRIAL, YEARLY_DISCOUNT, PILOT_SHOPS, SUPPORT_HANDLE, SUPPORT_URL } from '../config';
+import { billedText } from '../lib/uah';
+import { nbuRate } from '../lib/nbu';
+
+const rate = await nbuRate();
 
 const perMonthYearly = (yearly: number) => yearly / 12;
+
+// «Чи окупиться?»: the seller types their own average order and sees the plan price next to it. No
+// claims of ours, only their number against the price at the NBU rate. Pro is the trial plan.
+const pro = PLANS.find((p) => p.id === 'pro')!;
+const proUah = Math.round(pro.monthly * rate);
+const sampleCheck = 1500;
+const ordersWord = (n: number) => {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return 'замовлення';
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'замовлення';
+  return 'замовлень';
+};
+const paybackText = (check: number) => {
+  const n = Math.ceil(proUah / check);
+  return n <= 1
+    ? `Pro коштує ≈ ${proUah.toLocaleString('uk-UA')} грн на місяць, менше за одне ваше замовлення.`
+    : `Pro коштує ≈ ${proUah.toLocaleString('uk-UA')} грн на місяць, це ${n} ${ordersWord(n)} з таким чеком.`;
+};
 ---
 <section class="section pricing" id="pricing" aria-labelledby="pricing-title" data-pricing>
   <div class="container">
     <div class="section-head is-center">
       <h2 id="pricing-title" class="display h2">Фіксована ціна без відсотка з продажів</h2>
       <p class="lead">
-        Гроші покупців надходять напряму вам. {TRIAL_DAYS} днів безкоштовно.
+        Гроші покупців надходять напряму вам. {TRIAL} безкоштовно, усе з Pro.
       </p>
       <div class="period" role="radiogroup" aria-label="Період оплати">
         <button type="button" class="period-opt" role="radio" aria-checked="true" data-period="monthly">Щомісяця</button>
@@ -20,7 +42,6 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     </div>
 
     <div class="plans glow-host" data-plans>
-      <div class="aura glow" data-glow-for=".plan--featured" aria-hidden="true"></div>
       {PLANS.map((p) => (
         <article class:list={['plan spot', { 'plan--featured stage is-on': p.badge }]} aria-labelledby={`plan-${p.id}`} data-plan data-plan-id={p.id}>
           <span class="plan-light" aria-hidden="true"></span>
@@ -43,9 +64,14 @@ const perMonthYearly = (yearly: number) => yearly / 12;
             >{p.monthly}</span>
             <span class="price-per">/ міс</span>
           </div>
-          <p class="plan-billed" data-billed data-monthly-text="оплата щомісяця" data-yearly-text={`$${p.yearly} за рік, економія $${p.monthly * 12 - p.yearly}`}>
-            оплата щомісяця
-          </p>
+          <p
+            class="plan-billed"
+            data-billed
+            data-usd-monthly={p.monthly}
+            data-usd-yearly={p.yearly}
+            data-monthly-text={billedText('monthly', p.monthly, p.yearly, rate)}
+            data-yearly-text={billedText('yearly', p.monthly, p.yearly, rate)}
+          >{billedText('monthly', p.monthly, p.yearly, rate)}</p>
 
           {p.includes && <p class="plan-includes">{p.includes}</p>}
           <ul class="plan-features">
@@ -65,12 +91,57 @@ const perMonthYearly = (yearly: number) => yearly / 12;
         </article>
       ))}
     </div>
+    <div class="payback" data-payback data-pro-uah={proUah}>
+      <div class="payback-copy">
+        <h3 class="payback-title">Чи окупиться Cartium?</h3>
+        <p class="payback-sub">Якщо через переписку ви втрачаєте хоча б одного покупця на місяць, порівняйте це з ціною.</p>
+      </div>
+      <label class="payback-field">
+        <span class="payback-label">Ваш середній чек</span>
+        <span class="payback-input">
+          <input type="number" inputmode="numeric" min="1" step="50" value={sampleCheck} data-payback-check />
+          <span aria-hidden="true">грн</span>
+        </span>
+      </label>
+      <p class="payback-out" data-payback-out aria-live="polite">{paybackText(sampleCheck)}</p>
+    </div>
+
     <p class="pricing-note">
       Картка для пробного періоду не потрібна, тож нічого не спишеться автоматично. Пробний період відкриває
-      можливості Basic, а тариф можна змінити будь-коли в розділі «Налаштування → Підписка».
+      можливості Pro, а тариф можна змінити будь-коли в розділі «Налаштування → Підписка». Оплата в гривнях
+      за курсом НБУ. Для <a class="pricing-link" href="#together">перших {PILOT_SHOPS} магазинів</a> ціна запуску
+      залишається за ними, поки підписка активна, а запуск робимо разом:
+      <a class="pricing-link" href={SUPPORT_URL} target="_blank" rel="noopener">напишіть @{SUPPORT_HANDLE}</a>.
     </p>
   </div>
 </section>
+
+<script>
+  // Recounts the payback line as the seller types their average order.
+  const box = document.querySelector<HTMLElement>('[data-payback]');
+  const input = box?.querySelector<HTMLInputElement>('[data-payback-check]');
+  const out = box?.querySelector<HTMLElement>('[data-payback-out]');
+  const proUah = Number(box?.dataset.proUah || 0);
+  const word = (n: number) => {
+    const d = n % 10, h = n % 100;
+    if (d === 1 && h !== 11) return 'замовлення';
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'замовлення';
+    return 'замовлень';
+  };
+  input?.addEventListener('input', () => {
+    const check = Math.round(Number(input.value));
+    if (!out || !proUah) return;
+    if (!check || check < 1) {
+      out.textContent = 'Введіть суму середнього замовлення.';
+      return;
+    }
+    const n = Math.ceil(proUah / check);
+    const price = proUah.toLocaleString('uk-UA');
+    out.textContent = n <= 1
+      ? `Pro коштує ≈ ${price} грн на місяць, менше за одне ваше замовлення.`
+      : `Pro коштує ≈ ${price} грн на місяць, це ${n} ${word(n)} з таким чеком.`;
+  });
+</script>
 
 <style>
   .period {
@@ -128,10 +199,9 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     color: var(--ink);
     border: 1px solid transparent;
     background:
-      radial-gradient(120% 70% at 50% 0%, var(--aura), transparent 62%) padding-box,
       linear-gradient(var(--stage-bg), var(--stage-bg)) padding-box,
       linear-gradient(160deg, color-mix(in srgb, var(--violet-hi) 80%, transparent), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.1) 70%, color-mix(in srgb, var(--violet-hi) 40%, transparent)) border-box;
-    box-shadow: 0 2px 4px rgba(24, 24, 27, 0.08), 0 60px 100px -50px var(--accent-glow);
+    box-shadow: 0 2px 4px rgba(24, 24, 27, 0.08), 0 40px 80px -48px rgba(24, 24, 27, 0.45);
     transform: translateY(-12px);
   }
   .plan-title-row {
@@ -223,6 +293,7 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     right: -15%;
     top: -42%;
     height: 90%;
+    display: none;
     background: radial-gradient(50% 50% at 50% 50%, var(--plan-light), transparent);
     transform: scale(0.6, 0.4);
     transform-origin: 50% 0;
@@ -270,7 +341,7 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     background-position: 0% 50%;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 18px 36px -16px var(--accent-glow);
+      0 18px 36px -16px var(--shadow-tint);
     opacity: 0;
     transform: translateY(26px) scale(0.96);
     filter: blur(6px);
@@ -293,7 +364,7 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     background-position: 100% 50%;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 26px 46px -16px var(--accent-glow);
+      0 26px 46px -16px var(--shadow-tint);
   }
   .plan .plan-btn:active {
     transform: scale(0.97);
@@ -376,7 +447,91 @@ const perMonthYearly = (yearly: number) => yearly / 12;
     clip-path: inset(0 -10% 0 0);
     transition: clip-path 0.55s var(--ease-out) calc(var(--i, 0) * 90ms + 0.35s);
   }
+  .pricing-link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  /* The seller's own number against the price: a calm card under the plans. */
+  .payback {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) auto;
+    align-items: center;
+    gap: 16px 32px;
+    max-width: 860px;
+    margin: 32px auto 0;
+    padding: clamp(20px, 2.4vw, 28px) clamp(20px, 2.6vw, 32px);
+    border-radius: var(--r-card);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .payback-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .payback-sub {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .payback-field {
+    display: grid;
+    gap: 6px;
+  }
+  .payback-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .payback-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    background: var(--bg-raise, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .payback-input:focus-within {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .payback-input input {
+    width: 6ch;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .payback-input input::-webkit-inner-spin-button,
+  .payback-input input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .payback-out {
+    grid-column: 1 / -1;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+  @media (max-width: 640px) {
+    .payback {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   .pricing-note {
+    max-width: 860px;
+    margin-inline: auto;
     margin-top: 40px;
     text-align: center;
     color: var(--muted);

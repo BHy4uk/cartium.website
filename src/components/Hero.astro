@@ -1,8 +1,9 @@
 ---
 import Phone from './Phone.astro';
 import Icon from './Icon.astro';
-import { SIGNUP_URL, TRIAL_DAYS } from '../config';
-import catalog from '../assets/shots/shell-catalog.png';
+import { SIGNUP_URL, TRIAL_DAYS, TRIAL_WORD, PILOT_SHOPS, FOUNDERS_TAKEN, FOUNDERS_LEFT } from '../config';
+import Device from './Device.astro';
+import StoreScreen from './StoreScreen.astro';
 import orders from '../assets/shots/orders-list.png';
 import analytics from '../assets/shots/analytics.png';
 import liqpay from '../assets/logos/liqpay-mark.svg?raw';
@@ -14,46 +15,71 @@ const hide = (svg: string) => svg.replace('<svg ', '<svg aria-hidden="true" focu
 
 // Three typeset lines, split into words at build time so the intro runs in CSS alone
 // (the headline paints on the first frame instead of waiting for the script).
-// 20 minutes = the first two launch steps, 5 + 15 (Launch.astro).
+// «За один вечір» (owner, 2026-12-13; was «за 20 хвилин», which counted only the first two launch
+// steps, clashed with «Перші 20 магазинів» and made the product sound slight). The step minutes stay
+// in Launch.astro, where they add up in plain sight.
 const lines = [
   ['Створіть', 'магазин'],
   ['у', 'Telegram'],
-  ['за', '20', 'хвилин'],
+  ['за', 'один', 'вечір'],
 ];
 
-// Four quick facts, each one checkable on this page or in the docs: the launch steps add up to
-// 5 + 15 + 10 + 5 minutes (Launch.astro, tgshop-docs/index.md), the buyer's three taps come from
-// ChatStory, the payment ways from the strip below and the brief.
+// Four quick facts, each one checkable on this page or in the docs: the trial (config.ts), the
+// buyer's three taps from ChatStory, the payment ways from the strip below and the brief. The trial
+// took the place of «35 хв до тестового замовлення», which argued with the headline. «7 способів
+// оплати» repeated the payment strip right below, so that slot answers «куди йдуть гроші» instead
+// (payments go to the seller's own LiqPay, mono, Stripe or PayPal account, docs/BRIEF.md).
 const facts = [
-  { num: '35', unit: 'хв', text: ['до тестового', 'замовлення'] },
+  { num: String(TRIAL_DAYS), unit: TRIAL_WORD, text: ['безкоштовно,', 'усе з Pro'] },
   { num: '3', unit: 'дії', text: ['щоб покупець', 'оплатив'] },
   { num: '0', unit: '%', text: ['з ваших', 'продажів'] },
-  { num: '7', unit: '', text: ['способів', 'оплати'] },
+  { num: '100', unit: '%', text: ['оплат напряму', 'на ваш рахунок'] },
 ];
 
 // Order numbers continue the demo data on the orders screenshot (#51 to #54).
+// Paid orders arriving as iOS notifications from the shop's bot, the way Shopify shows its "ka-ching".
+// Products and prices are the sample store's (src/data/store.ts); newest first.
 const notifications = [
-  { n: 55, sum: '1 500 грн', what: 'Футболка, M', where: 'Київ, відділення №12', pay: 'Оплачено через LiqPay' },
-  { n: 56, sum: '2 750 грн', what: 'Джинси, 30', where: 'Львів, поштомат №5207', pay: 'Оплачено через plata by mono' },
-  { n: 57, sum: '4 199 грн', what: '3 товари', where: 'Одеса, відділення №41', pay: 'Накладений платіж' },
+  { n: 59, sum: '6 500 грн', what: 'Кільце, 17', pay: 'Оплачено через LiqPay' },
+  { n: 58, sum: '3 800 грн', what: 'Худі, M', pay: 'Оплачено через plata by mono' },
+  { n: 57, sum: '5 500 грн', what: 'Годинник', pay: 'Оплачено через Apple Pay' },
+  { n: 56, sum: '2 800 грн', what: 'Футболка і кепка', pay: 'Оплачено через LiqPay' },
+  { n: 55, sum: '3 400 грн', what: 'Штани, 30', pay: 'Оплачено через plata by mono' },
 ];
-let w = 0;
+const ago = ['щойно', '2 хв тому', '6 хв тому'];
+const seatsTaken = Math.min(FOUNDERS_TAKEN, PILOT_SHOPS);
 ---
 <!-- One screen holds everything a visitor needs before scrolling: what it is, how fast, the free
      start, four facts, the payment ways and the real screens. -->
 <section class="hero" id="top" data-hero>
   <div class="container hero-grid">
   <div class="hero-top">
-    <p class="hero-tag hero-in" style="--d:0ms">
-      <Icon name="telegram-logo" /> Для тих, хто продає в Instagram і Telegram
-    </p>
+    <!-- The first-20 offer as a card above the headline: the first thing read, with the free seats
+         counted out (FOUNDERS_TAKEN in config) and one tap to the terms. -->
+    <a class="hero-offer hero-in" style="--d:0ms" href="#together">
+      <span class="hero-offer-head">
+        <span class="hero-offer-kicker">Перші {PILOT_SHOPS} магазинів</span>
+        {seatsTaken > 0 && (
+          <span class="hero-offer-seats">
+            <span class="hero-offer-ticks" aria-hidden="true">
+              {Array.from({ length: PILOT_SHOPS }, (_, i) => <i class:list={{ on: i < seatsTaken }} />)}
+            </span>
+            Вільно <b>{FOUNDERS_LEFT}</b> з {PILOT_SHOPS}
+          </span>
+        )}
+      </span>
+      <span class="hero-offer-text">
+        Запускаємо ваш магазин разом з командою Cartium
+        <Icon name="arrow-right" />
+      </span>
+    </a>
     <h1 class="display hero-title">
       {lines.map((line, li) => (
         <Fragment>
         <span class:list={['hl', `hl-${li + 1}`]} data-hl={li === 0 ? 1 : li === 2 ? 2 : undefined}>
           {line.map((word, i) => (
             <Fragment>
-              <span class="hero-word"><span style={`--w:${w++}`}>{word}</span></span>{i < line.length - 1 && ' '}
+              <span class="hero-word"><span style={`--w:${li}`}>{word}</span></span>{i < line.length - 1 && ' '}
             </Fragment>
           ))}
         </span>
@@ -67,13 +93,13 @@ let w = 0;
     </p>
     <div class="hero-actions hero-in" style="--d:420ms">
       <div class="hero-ctas">
-        <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
+        <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener">
           Створити магазин
           <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
         </a>
         <a class="btn btn-ghost" href="#demo">Спробувати демо</a>
       </div>
-      <p class="hero-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
+      <p class="hero-note"><Icon name="seal-check" /> Картка не потрібна. Без сайту і програміста.</p>
     </div>
     <ul class="hero-facts hero-in" style="--d:540ms" aria-label="Cartium у цифрах">
       {facts.map((f) => (
@@ -86,7 +112,6 @@ let w = 0;
   </div>
 
   <div class="hero-stage" data-hero-stage>
-    <div class="aura hero-aura" data-hero-aura aria-hidden="true"></div>
     <div class="hero-tilt" data-tilt>
       <div class="hero-slot hero-slot--left">
         <Phone src={orders} alt="Список замовлень з фільтрами в адмінці Cartium" width={300} sizes="(max-width: 560px) 200px, 300px" eager class="hero-phone" />
@@ -95,32 +120,34 @@ let w = 0;
         <Phone src={analytics} alt="Аналітика магазину: виторг, замовлення, середній чек" width={300} sizes="(max-width: 560px) 200px, 300px" eager class="hero-phone" />
       </div>
       <div class="hero-slot hero-slot--center">
-        <Phone src={catalog} alt="Вітрина магазину в Telegram з категоріями та кошиком" width={330} sizes="(max-width: 560px) 236px, 330px" priority class="hero-phone" />
+        <!-- The live storefront: the app's full-screen main screen, the picture running down under the
+             home indicator so no blank band is left at the bottom. -->
+        <Device width={330} class="hero-phone" role="img" aria-label="Вітрина магазину Cartium у Telegram: банер колекції, категорії, товари з цінами і кошик">
+          <div class="hero-store">
+            <StoreScreen variant="full" eager />
+          </div>
+        </Device>
       </div>
     </div>
 
+    <!-- iOS notifications stacked over the shop: the newest drops in on top (main.ts). -->
     <div class="notif" data-notif aria-hidden="true">
-      <div class="notif-head">
-        <span class="notif-avatar"><Icon name="storefront" /></span>
-        <span class="notif-from">urbanstyle_bot</span>
-        <span class="notif-time">щойно</span>
-      </div>
-      <div class="notif-body">
-        {notifications.map((o, i) => (
-          <div class:list={['notif-item', { 'is-active': i === 0 }]} data-notif-item>
-            <p class="notif-title">📦 Нове замовлення #{o.n}</p>
-            <p class="notif-line"><strong>{o.sum}</strong> · {o.what}</p>
-            <p class="notif-line">{o.where}</p>
-            <p class="notif-pay"><Icon name="check-circle-fill" /> {o.pay}</p>
-          </div>
-        ))}
-      </div>
+      {notifications.map((o, i) => (
+        <div class="ios-note" data-notif-item data-pos={i < 3 ? i : 3}>
+          <span class="ios-icon"><Icon name="telegram-logo-fill" /></span>
+          <span class="ios-text">
+            <span class="ios-top"><b>cartium.store</b><time data-notif-ago>{ago[i] ?? ''}</time></span>
+            <span class="ios-title">Замовлення #{o.n} · {o.sum}</span>
+            <span class="ios-body">{o.what} · {o.pay}</span>
+          </span>
+        </div>
+      ))}
     </div>
   </div>
   </div>
 
   <div class="container hero-pays hero-in" style="--d:660ms">
-    <p class="hero-pays-title">Оплата й доставка, якими вже користуються ваші покупці</p>
+    <p class="hero-pays-title">Cartium працює з оплатами й доставкою, якими вже користуються ваші покупці</p>
     <ul class="rails-list">
       <li class="rail">
         <span class="rail-logo rail-logo--liqpay" set:html={hide(liqpay)} />
@@ -138,6 +165,7 @@ let w = 0;
       <li class="rail rail--text"><Icon name="stripe-logo" /> Stripe</li>
       <li class="rail rail--text"><Icon name="paypal-logo" /> PayPal</li>
       <li class="rail rail--text"><Icon name="truck" /> Нова пошта</li>
+      <li class="rail rail--text"><Icon name="globe-hemisphere-east" /> Доставка в Європу</li>
       <li class="rail rail--text"><Icon name="bank" /> IBAN</li>
       <li class="rail rail--text"><Icon name="hand-coins" /> Післяплата</li>
     </ul>
@@ -170,21 +198,82 @@ let w = 0;
     position: relative;
     z-index: 2;
   }
-  .hero-tag {
+  /* The first-20 offer: a soft violet card, since taking one of the places is the next step. */
+  .hero-offer {
     justify-self: start;
+    display: grid;
+    gap: 6px;
+    max-width: 100%;
+    padding: 12px 16px 13px;
+    border-radius: 18px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--ink);
+    transition:
+      box-shadow 0.25s var(--ease-out),
+      background-color 0.25s var(--ease-out);
+  }
+  .hero-offer:hover {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .hero-offer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 18px;
+  }
+  .hero-offer-kicker {
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero-offer-seats {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .hero-offer-seats b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  /* One tick per place: taken ones filled, free ones outlined. */
+  .hero-offer-ticks {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .hero-offer-ticks i {
+    width: 4px;
+    height: 12px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .hero-offer-ticks i.on {
+    background: var(--accent);
+    box-shadow: none;
+  }
+  .hero-offer-text {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 14px 7px 10px;
-    border-radius: var(--r-pill);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--line);
-    color: var(--ink-2);
-    font-size: 0.92rem;
-    font-weight: 500;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
-  .hero-tag :global(.icon) {
-    font-size: 1.1rem;
+  .hero-offer-text :global(.icon) {
+    flex: none;
+    font-size: 1rem;
+    color: var(--accent-text);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .hero-offer:hover .hero-offer-text :global(.icon) {
+    transform: translateX(3px);
   }
 
   /* The headline is the hero: two set lines, the second offset like a magazine cover. */
@@ -319,11 +408,11 @@ let w = 0;
     z-index: 3;
   }
   .hero-slot--left {
-    transform: translate(-104%, 9%) rotate(-7deg) scale(0.88);
+    transform: translate(-126%, 7%) rotate(-6deg) scale(0.88);
     z-index: 1;
   }
   .hero-slot--right {
-    transform: translate(4%, 9%) rotate(7deg) scale(0.88);
+    transform: translate(26%, 7%) rotate(6deg) scale(0.88);
     z-index: 2;
   }
   /* As the hero scrolls away the fan closes into one phone: the sides tuck in behind the centre
@@ -342,88 +431,152 @@ let w = 0;
     scale: calc(1 + var(--merge, 0) * 0.06);
   }
 
+  /* The storefront reaches under the home indicator (7cqw), so the picture fills the screen to the
+     bottom; the nav keeps its place above the indicator, which turns light on the dark picture. */
+  .hero-store {
+    margin-bottom: -7cqw;
+  }
+  .hero-store :global(.ss) {
+    --ss-safe: 7cqw;
+  }
+  :global(.hero-slot--center .iphone-home) {
+    z-index: 7;
+  }
+  :global(.hero-slot--center .iphone-home::after) {
+    background: #fff;
+  }
+
+  /* iOS notifications as a collapsed stack at the top edge of the centre phone, dropping out of the
+     Dynamic Island: the newest in full, the two before it peeking out underneath, so the shop
+     below stays in view. */
   .notif {
+    --note-h: 54px;
     position: absolute;
     z-index: 5;
-    left: calc(50% + var(--pw) * 0.28);
-    top: calc(50% - var(--pw) * 0.84);
-    width: 264px;
-    padding: 14px 16px 16px;
-    border-radius: 22px;
-    background: var(--glass);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow:
-      inset 0 0 0 1px var(--line),
-      var(--shadow-lift);
-    font-size: 0.88rem;
-    line-height: 1.4;
+    left: 50%;
+    top: calc(50% - var(--pw) * 1.02 - 10px);
+    width: min(calc(var(--pw) * 0.98), 310px);
+    height: calc(var(--note-h) + 16px);
+    translate: -50% 0;
   }
-  .notif-head {
-    display: flex;
+  .ios-note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    color: var(--muted);
-    font-size: 0.8rem;
+    gap: 9px;
+    height: var(--note-h);
+    padding: 0 12px 0 10px;
+    border-radius: 16px;
+    background: rgba(246, 246, 248, 0.86);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow:
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.7),
+      0 12px 28px -14px rgba(24, 24, 27, 0.45);
+    color: #111113;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transform-origin: 50% 100%;
+    transform: translateY(var(--ty, 0px)) scale(var(--sc, 1));
+    opacity: var(--op, 1);
+    transition:
+      transform 0.7s var(--ease-out),
+      opacity 0.5s var(--ease-out);
   }
-  .notif-avatar {
+  .ios-note[data-pos='0'] {
+    z-index: 3;
+  }
+  .ios-note[data-pos='1'] {
+    --ty: 8px;
+    --sc: 0.94;
+    --op: 0.9;
+    z-index: 2;
+  }
+  .ios-note[data-pos='2'] {
+    --ty: 16px;
+    --sc: 0.88;
+    --op: 0.7;
+    z-index: 1;
+  }
+  .ios-note[data-pos='3'] {
+    --ty: 20px;
+    --sc: 0.84;
+    --op: 0;
+  }
+  /* Older notes only peek out: their text stays hidden behind the newest. */
+  .ios-note:not([data-pos='0']) .ios-text,
+  .ios-note:not([data-pos='0']) .ios-icon {
+    opacity: 0;
+  }
+  /* About to arrive: tucked into the island, small and clear. */
+  .ios-note[data-pos='-1'] {
+    --ty: -18px;
+    --sc: 0.9;
+    --op: 0;
+    transition: none;
+  }
+  .ios-icon {
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 13px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    transition: opacity 0.4s var(--ease-out);
+    background: linear-gradient(180deg, #2aabee, #229ed9);
+    color: #fff;
+    font-size: 18px;
   }
-  .notif-from {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .notif-time {
-    margin-left: auto;
-  }
-  .notif-body {
+  .ios-text {
     display: grid;
+    gap: 0;
+    min-width: 0;
+    font-size: 11.5px;
+    line-height: 1.25;
+    transition: opacity 0.4s var(--ease-out);
   }
-  .notif-item {
-    grid-area: 1 / 1;
-    display: grid;
-    gap: 2px;
-    opacity: 0;
-    visibility: hidden;
+  .ios-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
   }
-  .notif-item.is-active {
-    opacity: 1;
-    visibility: visible;
-  }
-  .notif-title {
+  .ios-top b {
     font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 2px;
+    font-size: 11.5px;
   }
-  .notif-line {
-    color: var(--ink-2);
+  .ios-top time {
+    flex: none;
+    color: rgba(17, 17, 19, 0.5);
+    font-size: 11px;
   }
-  .notif-line strong {
+  .ios-title {
+    font-size: 12.5px;
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .notif-pay {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    justify-self: start;
-    padding: 4px 10px 4px 8px;
-    border-radius: var(--r-pill);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    font-size: 0.8rem;
+  .ios-body {
+    color: rgba(17, 17, 19, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  /* A new paid order: one violet ring leaves the card (main.ts adds .is-ping per order). */
-  .notif::after {
+  :global([data-theme='dark']) .ios-note {
+    background: rgba(44, 44, 48, 0.8);
+    box-shadow:
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 14px 34px -16px rgba(0, 0, 0, 0.7);
+    color: #f4f4f5;
+  }
+  :global([data-theme='dark']) .ios-top time,
+  :global([data-theme='dark']) .ios-body {
+    color: rgba(244, 244, 245, 0.66);
+  }
+  /* A new paid order: one ring leaves the top notification (main.ts adds .is-ping). */
+  .ios-note::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -432,7 +585,7 @@ let w = 0;
     opacity: 0;
     pointer-events: none;
   }
-  .notif.is-ping::after {
+  .notif.is-ping .ios-note[data-pos='0']::after {
     animation: notif-ping 1.1s var(--ease-out);
   }
   @keyframes notif-ping {
@@ -442,14 +595,14 @@ let w = 0;
     }
     to {
       opacity: 0;
-      transform: scale(1.14);
+      transform: scale(1.08);
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
     .hero-word > span {
-      animation: hero-rise 1.1s var(--ease-out) backwards;
-      animation-delay: calc(var(--w) * 70ms + 60ms);
+      animation: hero-rise 0.9s var(--ease-out) backwards;
+      animation-delay: calc(var(--w) * 90ms + 60ms);
     }
     .hero-in {
       animation: hero-fade 1s var(--ease-out) backwards;
@@ -478,13 +631,10 @@ let w = 0;
       animation: hero-aura-in 2.4s var(--ease-out) 0.5s backwards;
     }
   }
+  /* Each line rises out of its mask as one piece, a line at a time; no blur. */
   @keyframes hero-rise {
     from {
-      transform: translateY(108%);
-      filter: blur(10px);
-    }
-    60% {
-      filter: blur(0);
+      transform: translateY(105%);
     }
   }
   @keyframes hero-aura-in {
@@ -508,12 +658,12 @@ let w = 0;
   @keyframes hero-phone {
     from {
       opacity: 0;
-      transform: translateY(160px);
+      transform: translateY(48px);
     }
   }
   @keyframes hero-phone-rise {
     from {
-      transform: translateY(120px);
+      transform: translateY(40px);
     }
   }
   /* Only a fallback: main.ts replaces it at 1.2s with the order growing out of the Dynamic Island.
@@ -524,12 +674,13 @@ let w = 0;
     }
   }
 
-  /* Payment ways along the bottom of the first screen, greyscale so they read as one line. */
+  /* Payment ways along the bottom of the first screen, greyscale so they read as one line. The
+     caption sits above, so the marks get the full width and are sized to it (cqi) to fill the row. */
   .hero-pays {
+    container-type: inline-size;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 32px;
+    flex-direction: column;
+    gap: clamp(8px, 1.4svh, 14px);
     margin-top: clamp(10px, 2svh, 24px);
     padding-top: clamp(12px, 2svh, 20px);
     border-top: 1px solid var(--line);
@@ -537,27 +688,25 @@ let w = 0;
     z-index: 2;
   }
   .hero-pays-title {
-    flex: none;
-    max-width: 17em;
-    color: var(--muted);
-    font-size: 0.86rem;
-    line-height: 1.35;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.3cqi, 1.2rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
   }
-  /* Nine marks spread across the rest of the row, so they stay on one line down to laptop widths. */
   .rails-list {
-    flex: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 14px;
-    max-width: 1040px;
+    gap: 12px clamp(10px, 1.2cqi, 22px);
   }
   .rail {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 30px;
+    height: clamp(28px, 3.3cqi, 48px);
     white-space: nowrap;
     color: var(--ink-2);
     opacity: 0.82;
@@ -570,25 +719,26 @@ let w = 0;
     display: inline-flex;
     filter: grayscale(1);
   }
+  /* The strip grows with the screen so the marks fill the row instead of leaving it half empty. */
   .rail-logo :global(svg) {
-    height: 24px;
+    height: clamp(19px, 2.3cqi, 36px);
     width: auto;
   }
   .rail-logo--liqpay :global(svg) {
-    height: 20px;
+    height: clamp(16px, 1.9cqi, 29px);
   }
   .rail-name,
   .rail--text {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 1.02rem;
+    font-size: clamp(0.88rem, 1.55cqi, 1.5rem);
     letter-spacing: -0.02em;
   }
   .rail--text {
-    gap: 6px;
+    gap: 0.35em;
   }
   .rail--text :global(.icon) {
-    font-size: 1.2rem;
+    font-size: 1.15em;
   }
   /* plata by mono and Google Pay ship white-on-dark artwork: invert it for the light page. */
   .rail-logo--invert {
@@ -601,7 +751,11 @@ let w = 0;
 
   /* Short desktop windows: tighten the copy so it still fits beside the phones. */
   @media (min-width: 1025px) and (max-height: 760px) {
-    .hero-tag {
+    .hero-note {
+      display: none;
+    }
+    /* The marks speak for themselves; their caption gives way so the strip stays on screen. */
+    .hero-pays-title {
       display: none;
     }
     .hero-fact-text {
@@ -628,18 +782,8 @@ let w = 0;
     .hero-facts {
       order: 0;
     }
-    .hero-pays {
-      flex-direction: column;
-      align-items: flex-start;
-    }
     .rails-list {
       justify-content: flex-start;
-    }
-    .notif {
-      left: auto;
-      right: 2%;
-      top: auto;
-      bottom: 6%;
     }
   }
   @media (max-width: 560px) {
@@ -665,9 +809,6 @@ let w = 0;
       transform: translate(0%, 8%) rotate(8deg) scale(0.84);
     }
     .notif {
-      right: 50%;
-      translate: 50% 0;
-      bottom: 4%;
       width: min(300px, calc(100vw - 48px));
     }
   }

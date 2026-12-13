@@ -2,12 +2,12 @@
 import Page from '../layouts/Page.astro';
 import Phone from '../components/Phone.astro';
 import Icon from '../components/Icon.astro';
-import { PLANS, TRIAL_DAYS } from '../config';
+import { PLANS, TRIAL } from '../config';
 import { href } from '../lib/site';
-import catalog from '../assets/shots/shell-catalog.png';
+import catalog from '../assets/shots/store/catalog-banner.webp';
 
 const title = 'Інтернет-магазин без сайту в Telegram | Cartium';
-const description = `Запустіть інтернет-магазин без сайту, домену і програміста: каталог, кошик, оплата карткою і Нова пошта у вашому Telegram-боті. ${TRIAL_DAYS} днів безкоштовно.`;
+const description = `Запустіть інтернет-магазин без сайту, домену і програміста: каталог, кошик, оплата карткою і Нова пошта у вашому Telegram-боті. ${TRIAL} безкоштовно.`;
 const basic = PLANS.find((p) => p.id === 'basic')!;
 
 const rows = [
@@ -90,7 +90,7 @@ const rows = [
     </div>
     <div class="prose">
       <p>
-        Без вкладень на старті: перші {TRIAL_DAYS} днів безкоштовно, картка не потрібна. Далі тариф від
+        Без вкладень на старті: {TRIAL} безкоштовно, картка не потрібна. Далі тариф від
         ${basic.monthly} на місяць без відсотка з продажів. Домен, хостинг і розробник не потрібні. Комісію за
         онлайн-оплату бере ваш банк чи платіжний сервіс за своїми умовами.
       </p>

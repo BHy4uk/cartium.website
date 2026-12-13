@@ -227,3 +227,9 @@ npm-debug.log*
 
 # Astro helpers live in src/lib (the Python "lib/" rule above would hide them).
 !src/lib/
+
+# Cartium Studio: local state
+marketing/studio/history/
+marketing/studio/trash/
+marketing/studio/out/
+marketing/studio/studio.log

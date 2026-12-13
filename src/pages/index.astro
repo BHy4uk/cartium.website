@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
+import WhyTelegram from '../components/WhyTelegram.astro';
 import ChatStory from '../components/ChatStory.astro';
 import Launch from '../components/Launch.astro';
+import Together from '../components/Together.astro';
 import Showcase from '../components/Showcase.astro';
 import Growth from '../components/Growth.astro';
 import Demo from '../components/Demo.astro';
@@ -14,12 +16,12 @@ import Pricing from '../components/Pricing.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
-import { PLANS, TRIAL_DAYS } from '../config';
+import { PLANS, TRIAL } from '../config';
 import { href } from '../lib/site';
 
 const title = 'Магазин у Telegram з оплатою і Новою поштою | Cartium';
 const description =
-  'Каталог, кошик, оплата LiqPay, plata by mono, Stripe і PayPal, ТТН Нової пошти, аналітика й розсилки в одному Telegram-боті. 14 днів безкоштовно.';
+  `Каталог, кошик, оплата LiqPay, plata by mono, Stripe і PayPal, ТТН Нової пошти, аналітика й розсилки в одному Telegram-боті. ${TRIAL} безкоштовно, усе з Pro.`;
 const home = new URL(href('/'), Astro.site).href;
 // The product itself. No aggregateRating or review: there are none to show (docs/seo).
 const app = {
@@ -39,7 +41,7 @@ const app = {
     price: p.monthly,
     priceCurrency: 'USD',
     priceSpecification: { '@type': 'UnitPriceSpecification', price: p.monthly, priceCurrency: 'USD', unitText: 'MONTH' },
-    description: `${p.tagline}. ${TRIAL_DAYS} днів безкоштовно.`,
+    description: `${p.tagline}. ${TRIAL} безкоштовно, усе з Pro.`,
     url: `${home}#pricing`,
   })),
 };
@@ -48,9 +50,11 @@ const app = {
   <Nav />
   <main id="main">
     <Hero />
+    <WhyTelegram />
     <ChatStory />
     <Demo />
     <Launch />
+    <Together />
     <Showcase />
     <Growth />
     <Ownership />

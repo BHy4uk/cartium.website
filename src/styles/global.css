@@ -58,6 +58,7 @@
   --on-accent: #ffffff;
   --accent-soft: rgba(106, 79, 224, 0.1);
   --accent-glow: rgba(106, 79, 224, 0.5);
+  --shadow-tint: rgba(24, 24, 27, 0.3);
   --aura: rgba(124, 99, 242, 0.3);
   --hover-soft: rgba(24, 24, 27, 0.06);
   --ok: #5b3fd6;
@@ -117,6 +118,7 @@
   --on-accent: #16122b;
   --accent-soft: rgba(165, 148, 255, 0.14);
   --accent-glow: rgba(140, 118, 255, 0.55);
+  --shadow-tint: rgba(0, 0, 0, 0.6);
   --aura: rgba(124, 99, 242, 0.42);
   --hover-soft: rgba(255, 255, 255, 0.08);
   --ok: #b3a6ff;
@@ -153,6 +155,7 @@
   --on-accent: #16122b;
   --accent-soft: rgba(165, 148, 255, 0.14);
   --accent-glow: rgba(140, 118, 255, 0.55);
+  --shadow-tint: rgba(0, 0, 0, 0.6);
   --aura: rgba(124, 99, 242, 0.42);
   --hover-soft: rgba(255, 255, 255, 0.08);
   --ok: #b3a6ff;
@@ -192,124 +195,10 @@
   background: var(--bg);
 }
 
-/* Ultraviolet light that comes from behind a focal object (the phones, the race, the QR code).
-   Two soft fields drift on their own slow, unsynced loops, so the light keeps shifting without
-   ever moving fast. No blur filter: the gradients fall off in several steps, and only transforms
-   animate, so it stays on the GPU. main.ts pauses it off screen (.is-still) and flares it on events
-   (--flare, --flare-s). */
-.aura {
-  position: absolute;
-  pointer-events: none;
-  opacity: var(--aura-o, 1);
-  scale: var(--flare-s, 1);
-  filter: brightness(var(--flare, 1));
-}
-.aura::before,
-.aura::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-}
-.aura::before {
-  inset: 0;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--aura), var(--violet) var(--aura-boost, 0%)),
-    color-mix(in srgb, var(--aura) 62%, transparent) 34%,
-    color-mix(in srgb, var(--aura) 26%, transparent) 60%,
-    color-mix(in srgb, var(--aura) 8%, transparent) 80%,
-    transparent
-  );
-  animation: aura-a 27s ease-in-out infinite;
-}
-.aura::after {
-  inset: 14% 4% 8% 30%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--aura) 85%, #3d5bff 15%),
-    color-mix(in srgb, var(--aura) 40%, transparent) 45%,
-    color-mix(in srgb, var(--aura) 10%, transparent) 75%,
-    transparent
-  );
-  animation: aura-b 35s ease-in-out infinite;
-}
-.aura.is-still::before,
-.aura.is-still::after {
-  animation-play-state: paused;
-}
-@keyframes aura-a {
-  0%,
-  100% {
-    transform: translate(-3%, 2%) scale(1) rotate(0deg);
-  }
-  30% {
-    transform: translate(4%, -3%) scale(1.07) rotate(8deg);
-  }
-  55% {
-    transform: translate(5%, 4%) scale(0.96) rotate(-4deg);
-  }
-  80% {
-    transform: translate(-4%, 3%) scale(1.04) rotate(5deg);
-  }
-}
-@keyframes aura-b {
-  0%,
-  100% {
-    transform: translate(5%, -2%) scale(1.04);
-  }
-  35% {
-    transform: translate(-8%, 4%) scale(0.94);
-  }
-  70% {
-    transform: translate(2%, 6%) scale(1.1);
-  }
-}
-
-/* The hero's light, reused behind the one focal object of a section. The host gets .glow-host;
-   the .aura.glow inside names its object (data-glow-for) and main.ts centres the light on it and
-   sizes it to it, so the glow always reads as coming from that object. */
+/* Hosts that used to carry a glow keep their own stacking context. */
 .glow-host {
   position: relative;
   isolation: isolate;
-}
-.glow {
-  z-index: -1;
-  left: var(--g-x, 50%);
-  top: var(--g-y, 50%);
-  width: var(--g-w, 80%);
-  height: var(--g-h, 80%);
-  translate: -50% -50%;
-  --aura-boost: 40%;
-}
-:root[data-theme='dark'] .glow {
-  --aura-boost: 55%;
-}
-/* The second field sits centred too, so the light gathers on the object instead of leaning
-   off to one side as it does behind the hero's wide stage. */
-.glow::after {
-  inset: 16% 14%;
-}
-/* A glow that follows (data-glow-follow) glides to its new object rather than jumping. It marks
-   a small object (a step number), so it burns a little wider and brighter than the rest. */
-.glow--follow {
-  width: calc(var(--g-w, 80%) * 1.4);
-  height: calc(var(--g-h, 80%) * 1.4);
-}
-.glow--follow.is-placed {
-  transition:
-    left 0.9s var(--ease-out),
-    top 0.9s var(--ease-out),
-    width 0.9s var(--ease-out),
-    height 0.9s var(--ease-out);
-}
-:root .glow.glow--follow {
-  --aura-boost: 70%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .glow--follow.is-placed {
-    transition: none;
-  }
 }
 
 /* ---------- Base ---------- */
@@ -471,7 +360,8 @@ body::after {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), color-mix(in srgb, var(--accent) 9%, transparent), transparent 45%);
+  /* No light behind the card any more; only the edge below follows the pointer. */
+  display: none;
   opacity: 0;
   transition: opacity 0.4s var(--ease-out);
   pointer-events: none;
@@ -559,6 +449,12 @@ body::after {
   position: relative;
   overflow: hidden;
   border-radius: 13.1cqw;
+  /* The same curve as a clip, so animated content never squares the corners in Safari. */
+  clip-path: inset(0 round 13.1cqw);
+  /* Safari still let the moving promo strip square the top corners past the frame: a mask makes it
+     clip composited children to the rounded corners as well. */
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
   background: var(--screen-bg, #f6f6f6);
   isolation: isolate;
 }
@@ -744,12 +640,12 @@ body::after {
   color: var(--on-accent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 14px 30px -14px var(--accent-glow);
+    0 14px 30px -14px var(--shadow-tint);
 }
 .btn-primary:hover {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 24px 44px -16px var(--accent-glow);
+    0 24px 44px -16px var(--shadow-tint);
 }
 /* A band of light crosses the button once per hover, like a reflection on glass. */
 .btn-primary::after {
@@ -841,10 +737,6 @@ code,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aura::before,
-  .aura::after {
-    animation: none;
-  }
   *,
   *::before,
   *::after {
@@ -853,20 +745,6 @@ code,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ---------- Headline word masks (split by main.ts) ---------- */
-.rw {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  /* Room for descenders inside the mask without shifting the line. */
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-.rw-i {
-  display: inline-block;
-  will-change: transform;
 }
 
 /* ---------- Cursor ---------- */

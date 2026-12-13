@@ -3,7 +3,9 @@ import Icon from './Icon.astro';
 
 // Cartium as one more sales channel next to Instagram, for people who sell in direct today. The
 // struck lines are what selling in direct looks like; every Cartium line is a product fact from
-// docs/BRIEF.md. Titles name the thing itself, not a metaphor for it.
+// docs/BRIEF.md. Titles name the thing itself, not a metaphor for it. The client base and broadcasts
+// live in Growth («Продавайте вдруге…»), so they are not repeated here. On phones only the heading and
+// the lead stay: the cards repeat what the real screens above already show.
 const points = [
   {
     icon: 'storefront',
@@ -18,23 +20,23 @@ const points = [
     text: 'LiqPay, plata by mono, Stripe, PayPal, реквізити чи післяплата. Гроші покупців надходять на ваш рахунок, онлайн-оплата підтверджується сама.',
   },
   {
-    icon: 'address-book',
-    them: 'Покупці загубились у переписках',
-    title: 'Клієнтська база ваша',
-    text: 'Контакти кожного, хто замовив, зберігаються у ваших замовленнях. На Pro є розділ «Клієнти»: історія покупок і сегменти нові, повторні, VIP, ризик відтоку.',
+    icon: 'truck',
+    them: 'ПІБ, телефон і відділення в повідомленні',
+    title: 'ТТН без переписування адреси',
+    text: 'Покупець сам вказує місто й відділення Нової пошти. На Pro накладна створюється кнопкою з картки замовлення.',
   },
   {
-    icon: 'megaphone',
-    them: 'Нагадати про себе можна лише постом чи сторіс',
-    title: 'Розсилки по клієнтській базі',
-    text: 'Повідомлення від вашого бота потрібному сегменту і промокод тим, хто давно не купував. Входить у тариф Pro, без оплати за кожне SMS.',
+    icon: 'receipt',
+    them: 'Замовлення загубились у переписках',
+    title: 'Усі замовлення в одному списку',
+    text: 'Статуси, оплата й доставка кожного замовлення видно одразу, з фільтрами та пошуком.',
   },
 ];
 ---
 <section class="section own" id="own" aria-labelledby="own-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="own-title" class="display h2">Ще один канал продажів поруч з Instagram</h2>
+      <h2 id="own-title" class="display h2">Те, що в директі забирає години, магазин робить сам</h2>
       <p class="lead" data-fill>
         Instagram і далі приводить покупців. Поставте посилання на бота в біо, сторіс чи канал, і замовлення підуть через магазин, а не через переписку.
       </p>
@@ -123,9 +125,13 @@ const points = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 600px) {
+  /* Phones: heading and lead only, the cards repeat the real screens above. */
+  @media (max-width: 760px) {
     .own-grid {
-      grid-template-columns: 1fr;
+      display: none;
+    }
+    .own .section-head {
+      margin-bottom: 0;
     }
   }
 </style>

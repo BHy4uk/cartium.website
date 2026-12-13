@@ -36,7 +36,8 @@ const DEFAULT_LOOK: Look = {
   buttons: 'filled',
   radius: 'rounded',
   cards: 'flat',
-  font: 'modern',
+  // The app's screens are set in the phone's own font (SF on iPhone), so the demo starts there too.
+  font: 'system',
   promo: 'continuous',
 };
 // theme.js FONT_STACKS and RADIUS, as the storefront applies them.
@@ -210,6 +211,8 @@ export function initDemo() {
   const flag = (key: keyof typeof flags) => {
     if (flags[key]) return;
     flags[key] = true;
+    // The simple layout swaps the settings for the bot once the order is placed (.is-buy).
+    root.classList.add(`is-${key}`);
     window.cartiumTrack?.('demo_interaction', { step: key });
     root.querySelector(`[data-step-flag="${key}"]`)?.classList.add('is-done');
     root.querySelector(`[data-clock-step="${key}"]`)?.classList.add('is-done');
@@ -221,7 +224,10 @@ export function initDemo() {
     }
   };
   const resetFlags = () => {
-    (Object.keys(flags) as (keyof typeof flags)[]).forEach((k) => (flags[k] = false));
+    (Object.keys(flags) as (keyof typeof flags)[]).forEach((k) => {
+      flags[k] = false;
+      root.classList.remove(`is-${k}`);
+    });
     qa('[data-step-flag], [data-clock-step]').forEach((el) => el.classList.remove('is-done'));
     markCurrent();
     showFinale(false);
@@ -305,8 +311,20 @@ export function initDemo() {
     q('[data-demo-initial]').textContent = [...state.name][0]?.toUpperCase() ?? 'M';
   };
   nameInput.addEventListener('input', () => {
+    if (leadInput) leadInput.value = nameInput.value;
     applyName();
     flag('style');
+  });
+  // The big «Як називається ваш магазин?» field above the studio drives the same name; an empty
+  // field puts the demo name back.
+  const leadInput = document.querySelector<HTMLInputElement>('[data-demo-name-lead]');
+  leadInput?.addEventListener('input', () => {
+    nameInput.value = leadInput.value.trim() ? leadInput.value : 'Cartium';
+    applyName();
+    flag('style');
+  });
+  leadInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') leadInput.blur();
   });
 
   const logoInput = q<HTMLInputElement>('[data-demo-logo-input]');
@@ -658,7 +676,9 @@ export function initDemo() {
   const narrow = window.matchMedia('(max-width: 760px)');
   const guide = q('[data-ed-guide]');
   const guideRows = qa('[data-ed-guide] li');
-  const ed = { editing: true, sec: 'none' as Sec, target: null as HTMLElement | null, touched: false, sheetOpen: false };
+  // The simple layout opens straight into the shop as buyers see it, without the editor chrome.
+  const simple = root.classList.contains('studio--simple');
+  const ed = { editing: !simple, sec: 'none' as Sec, target: null as HTMLElement | null, touched: false, sheetOpen: false };
 
   const visible = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0;
   const defaultTarget = (sec: Sec) =>
@@ -823,7 +843,8 @@ export function initDemo() {
     lastPromoMode = look.promo;
     promoToggle.setAttribute('aria-checked', 'true');
     nameInput.value = 'Cartium';
-    promoInput.value = 'SS2026 // NEW SEASON // OUT NOW';
+    if (leadInput) leadInput.value = '';
+    promoInput.value = 'Створіть свій магазин прямо у Телеграм';
     customColor.value = '#1d1d1f';
     logoInput.value = '';
     setLogo('');
@@ -842,7 +863,7 @@ export function initDemo() {
     stats.hidden = true;
     filter('all');
     resetToggles();
-    setEditing(true, true);
+    setEditing(!simple, true);
     ed.touched = false;
     selectSec('none', null, false);
     catalogScreen.scrollTo({ top: 0 });
@@ -980,6 +1001,7 @@ export function initDemo() {
     ([e]) => {
       const was = studioVisible;
       studioVisible = e.isIntersecting;
+      root.classList.toggle('is-offscreen', !studioVisible);
       if (studioVisible && !was) requestAnimationFrame(placeCoach);
       if (!studioVisible) hideCoach();
     },
@@ -994,7 +1016,16 @@ export function initDemo() {
   markCurrent();
   resetToggles();
   placeSheet();
-  setEditing(true, true);
+  setEditing(!simple, true);
+
+  // «Замовити як покупець»: open the first product, as a buyer's first tap would. On one column the
+  // phone sits below the settings, so bring it into view first.
+  q('[data-simple-buy]')?.addEventListener('click', () => {
+    show('catalog');
+    const first = q<HTMLElement>('.ds-card-hit[data-open]');
+    if (window.matchMedia('(max-width: 860px)').matches) phone.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    first?.click();
+  });
   selectSec('none', null, false);
   // Font samples in the panel use the stacks they describe.
   qa('[data-font-sample]').forEach((el) => (el.style.fontFamily = FONT_STACKS[el.dataset.fontSample!]));

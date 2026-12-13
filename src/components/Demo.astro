@@ -2,14 +2,12 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Icon from './Icon.astro';
-import teePhoto from '../assets/products/tee.png';
-import pantsPhoto from '../assets/products/pants.png';
-import shortsPhoto from '../assets/products/shorts.png';
-import ringPhoto from '../assets/products/ring.png';
+import collageBanner from '../assets/banners/collage.png';
 import drapeBanner from '../assets/banners/drape.jpg';
 import rainBanner from '../assets/banners/rain.jpg';
 import archBanner from '../assets/banners/arch.jpg';
 import { SIGNUP_URL } from '../config';
+import { STORE_PRODUCTS, STORE_CATS } from '../data/store';
 
 // A working miniature of a Cartium storefront. Every control below maps to a real
 // setting of Керування → Налаштування → Вигляд (webapp/shared/theme.js,
@@ -17,21 +15,17 @@ import { SIGNUP_URL } from '../config';
 // The demo shop is Cartium's own sample store: its products, prices, categories and campaign
 // photos (src/assets/products, src/assets/banners), laid out the way the real templates do it.
 const photo = async (src: ImageMetadata, width?: number) => (await getImage({ src, width, format: 'webp', quality: 82 })).src;
-const products = [
-  { id: 'tee', name: 'Футболка', cat: 'tees', price: 1300, img: await photo(teePhoto), tone: '#2a2a2a', sizes: ['S', 'M', 'L', 'XL'], soldOut: ['XL'] },
-  { id: 'pants', name: 'Штани', cat: 'clothes', price: 2600, old: 3500, img: await photo(pantsPhoto), tone: '#2a2a2a', sizes: ['28', '30', '32', '34'], soldOut: ['28'] },
-  { id: 'shorts', name: 'Шорти', cat: 'clothes', price: 2400, img: await photo(shortsPhoto), tone: '#2a2a2a', sizes: ['S', 'M', 'L'], soldOut: [] },
-  { id: 'ring', name: 'Кільце', cat: 'acc', price: 6500, img: await photo(ringPhoto), tone: '#2a2a2a', sizes: ['16', '17', '18', '19'], soldOut: ['16'] },
-];
+// Cartium's own sample store as the app shows it: the shared list in src/data/store.ts, which the
+// hero's live storefront uses too, so both always show the same products and prices.
+type Product = { id: string; name: string; cat: string; price: number; old?: number; img: string; tone: string; sizes: string[]; soldOut: string[] };
+const products: Product[] = await Promise.all(
+  STORE_PRODUCTS.map(async ({ photo: src, ...p }) => ({ ...p, img: await photo(src), tone: '#f2f2f4' })),
+);
 const byId = Object.fromEntries(products.map((p) => [p.id, p]));
-const cats = [
-  { id: 'all', label: 'Усі' },
-  { id: 'tees', label: 'Футболки' },
-  { id: 'clothes', label: 'Одяг' },
-  { id: 'acc', label: 'Аксесуари' },
-];
+const cats = STORE_CATS;
 const banner = {
   drape: await photo(drapeBanner, 430),
+  collage: await photo(collageBanner, 660),
   rain: await photo(rainBanner, 660),
   arch: await photo(archBanner, 430),
 };
@@ -67,15 +61,18 @@ const fonts = [
 ];
 const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')} грн`;
 ---
-<section class="section studio" id="demo" aria-labelledby="demo-title" data-demo>
+<!-- Simple studio (studio--simple): three settings on the left, the working shop on the right. The
+     full editor, stopwatch, coach and step headers stay in the markup for demo.ts but are hidden;
+     the owner's bot takes the left column once the visitor has ordered. -->
+<section class="section studio studio--simple" id="demo" aria-labelledby="demo-title" data-demo>
   <script type="application/json" data-demo-products set:html={JSON.stringify(products)} />
   <script type="application/json" data-demo-backgrounds set:html={JSON.stringify(backgrounds)} />
   <div class="container">
     <div class="studio-head">
       <div class="studio-intro">
-        <h2 id="demo-title" class="display h2">Налаштуйте вітрину й&nbsp;прийміть перше замовлення.</h2>
+        <h2 id="demo-title" class="display h2">Спробуйте свій магазин просто тут</h2>
         <p class="lead" data-fill>
-          Змініть вигляд магазину під свій бренд, замовте товар так, як це зробить ваш клієнт, і подивіться, як замовлення приходить у бот. Усе працює, як у&nbsp;справжньому Cartium.
+          Назвіть магазин, оберіть вигляд і замовте товар як покупець. Замовлення прийде вам у бот.
         </p>
       </div>
 
@@ -97,7 +94,38 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     </div>
 
     <div class="studio-grid glow-host">
-      <div class="aura glow" data-glow-for=".dphone" aria-hidden="true"></div>
+      <!-- 0. The three settings. Buttons share data-set with the full editor, so demo.ts applies
+           and highlights them the same way. -->
+      <div class="studio-col studio-simple" data-simple>
+        <div class="simple-field">
+          <label for="studio-name" class="simple-label"><span class="simple-num">1</span> Назва магазину</label>
+          <input id="studio-name" class="simple-input" type="text" maxlength="22" placeholder="Наприклад, Silver Story" autocomplete="off" spellcheck="false" enterkeyhint="done" data-demo-name-lead />
+        </div>
+        <div class="simple-field" role="radiogroup" aria-labelledby="simple-bg">
+          <p class="simple-label" id="simple-bg"><span class="simple-num">2</span> Колір магазину</p>
+          <div class="simple-swatches">
+            {backgrounds.map((b, i) => (
+              <button type="button" class="simple-sw" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-set="bg" data-value={b.id} title={b.label} style={`--sw:${b.bg}`}>
+                <span class="sr-only">{b.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="simple-field" role="radiogroup" aria-labelledby="simple-tpl">
+          <p class="simple-label" id="simple-tpl"><span class="simple-num">3</span> Шаблон</p>
+          <div class="simple-tpls">
+            {/* The two layouts of the app's main screen; the other templates stay in the full editor. */}
+            {templates.filter((t) => t.id === 'classic' || t.id === 'full_screen').map((t, i) => (
+              <button type="button" class="simple-tpl" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-set="template" data-value={t.id} title={t.text}>{t.name}</button>
+            ))}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary simple-buy" data-simple-buy>
+          Замовити як покупець
+          <span class="btn-icon"><Icon name="shopping-bag" /></span>
+        </button>
+      </div>
+
       <!-- 1. Controls -->
       <div class="studio-col studio-col--panel">
       <header class="step-head" data-step-flag="style">
@@ -285,7 +313,7 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
             </button>
             <div class="sp-field">
               <label for="demo-promo" class="sp-label">Текст оголошення</label>
-              <input id="demo-promo" class="sp-input" type="text" maxlength="60" value="SS2026 // NEW SEASON // OUT NOW" data-demo-promo-input />
+              <input id="demo-promo" class="sp-input" type="text" maxlength="60" value="Створіть свій магазин прямо у Телеграм" data-demo-promo-input />
             </div>
             <div class="sp-row">
               <span class="sp-label">Рух</span>
@@ -344,15 +372,16 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
             </div>
             <span class="ed-sel" data-ed-sel aria-hidden="true"><span class="ed-sel-tag" data-ed-sel-tag></span></span>
             <div class="ds-promo" data-ds-promo data-ed-target="promo">
-              <div class="ds-promo-track" data-ds-promo-track><span data-ds-promo-text>SS2026 // NEW SEASON // OUT NOW</span></div>
+              <div class="ds-promo-track" data-ds-promo-track><span data-ds-promo-text>Створіть свій магазин прямо у Телеграм</span></div>
             </div>
 
             <!-- Catalog -->
             <div class="dscreen dscreen--catalog" data-screen-id="catalog">
-              <!-- Header: its own bar (Editorial, Carousel), an image banner (Classic), or controls
-                   riding on the opening picture (Minimal, Full Screen, Split Hero), as in the shop. -->
+              <!-- The app's catalog head, the same in every template: the brand with its mark, search and
+                   filters, then the category tabs. Templates add their opening picture under the tabs. -->
               <header class="ds-head" data-ed-target="header">
                 <span class="ds-brand">
+                  <span class="ds-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 0c.5 6.4 5.6 11.5 12 12-6.4.5-11.5 5.6-12 12-.5-6.4-5.6-11.5-12-12C6.4 11.5 11.5 6.4 12 0Z" /></svg></span>
                   <span class="ds-logo" data-ds-logo hidden></span>
                   <span class="ds-shop" data-demo-name>Cartium</span>
                 </span>
@@ -361,32 +390,31 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
                   <span data-hb="filters"><Icon name="sliders-horizontal" /></span>
                 </span>
               </header>
-              <div class="tb tb-headbar" data-tb="classic" data-ed-target="header">
-                <img class="tb-media" src={banner.rain} alt="" loading="lazy" decoding="async" />
-                <span class="ds-brand">
-                  <span class="ds-logo" data-ds-logo hidden></span>
-                  <span class="ds-shop" data-demo-name>Cartium</span>
-                </span>
-                <span class="tb-ctrls" aria-hidden="true"><span data-hb="search"><Icon name="magnifying-glass" /></span><span data-hb="filters"><Icon name="sliders-horizontal" /></span></span>
+              <div class="ds-chips" role="group" aria-label="Категорії">
+                {cats.map((c, i) => (
+                  <button type="button" class="ds-chip" aria-pressed={i === 0 ? 'true' : 'false'} data-cat={c.id}>{c.label}</button>
+                ))}
+                <span class="ds-chips-grid" aria-hidden="true"><Icon name="squares-four" /></span>
               </div>
 
-              <!-- Minimal: a short banner -->
-              <div class="tb tb-hero tb-hero--short" data-tb="minimal" data-ed-target="template">
-                <img class="tb-media" src={banner.rain} alt="" loading="lazy" decoding="async" />
-                <span class="tb-ctrls" aria-hidden="true" data-ed-target="header"><span data-hb="search"><Icon name="magnifying-glass" /></span><span data-hb="filters"><Icon name="sliders-horizontal" /></span></span>
-                <span class="tb-copy">
-                  <span class="tb-title"><span data-demo-name>Cartium</span> SS'27</span>
-                  <button type="button" class="tb-cta" data-scroll-grid>Order now</button>
-                </span>
-              </div>
-              <!-- Full Screen: the opening screen -->
-              <div class="tb tb-hero tb-hero--screen" data-tb="full_screen" data-ed-target="template">
+              <!-- Classic: the collection banner card -->
+              <div class="tb tb-banner" data-tb="classic" data-ed-target="template">
                 <img class="tb-media" src={banner.drape} alt="" loading="lazy" decoding="async" />
-                <span class="tb-ctrls" aria-hidden="true" data-ed-target="header"><span data-hb="search"><Icon name="magnifying-glass" /></span><span data-hb="filters"><Icon name="sliders-horizontal" /></span></span>
-                <span class="tb-copy">
-                  <span class="tb-sub">Нова колекція</span>
-                  <span class="tb-title"><span data-demo-name>Cartium</span> SS'27</span>
-                  <button type="button" class="tb-cta" data-scroll-grid>Order now</button>
+                <span class="tb-banner-copy">
+                  <span class="tb-eyebrow"><span data-demo-name>Cartium</span> SS'27</span>
+                  <span class="tb-banner-title">New collection</span>
+                  <span class="tb-banner-sub">Доступна вже зараз</span>
+                </span>
+                <button type="button" class="tb-banner-go" data-scroll-grid aria-label="До товарів"><Icon name="arrow-right" /></button>
+              </div>
+              <!-- Full Screen: the opening picture under the tabs -->
+              <div class="tb tb-full" data-tb="full_screen" data-ed-target="template">
+                <img class="tb-media" src={banner.collage} alt="" loading="lazy" decoding="async" />
+                <span class="tb-full-copy">
+                  <span class="tb-eyebrow tb-eyebrow--wide"><span data-demo-name>Cartium</span> SS'27</span>
+                  <span class="tb-full-title">Нова колекція</span>
+                  <button type="button" class="tb-full-cta" data-scroll-grid>Переглянути колекцію <Icon name="arrow-right" /></button>
+                  <span class="tb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                 </span>
               </div>
               <!-- Editorial: a tall story, then a pair -->
@@ -395,19 +423,14 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
                   <img class="tb-media" src={banner.arch} alt="" loading="lazy" decoding="async" />
                   <span class="tb-copy"><span class="tb-sub">Історія колекції</span><span class="tb-title">Архітектура форми</span></span>
                 </button>
-                <button type="button" class="tb-hero tb-hero--pick" data-cat-jump="clothes">
-                  <img class="tb-media" src={byId.pants.img} alt="" loading="lazy" decoding="async" />
-                  <span class="tb-copy"><span class="tb-title tb-title--sm">Одяг</span></span>
+                <button type="button" class="tb-hero tb-hero--pick" data-cat-jump="longsleeves">
+                  <img class="tb-media" src={byId.longsleeve.img} alt="" loading="lazy" decoding="async" />
+                  <span class="tb-copy"><span class="tb-title tb-title--sm">Лонгсліви</span></span>
                 </button>
                 <button type="button" class="tb-hero tb-hero--pick" data-cat-jump="acc">
                   <img class="tb-media" src={byId.ring.img} alt="" loading="lazy" decoding="async" />
                   <span class="tb-copy"><span class="tb-title tb-title--sm">Прикраси</span></span>
                 </button>
-              </div>
-              <div class="ds-chips" role="group" aria-label="Категорії">
-                {cats.map((c, i) => (
-                  <button type="button" class="ds-chip" aria-pressed={i === 0 ? 'true' : 'false'} data-cat={c.id}>{c.label}</button>
-                ))}
               </div>
               <ul class="ds-grid" data-ds-grid>
                 {products.map((p) => (
@@ -511,6 +534,7 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
                 <span>Кошик</span>
               </button>
               <button type="button" class="ds-tab" disabled><Icon name="receipt" /><span>Замовлення</span></button>
+              <button type="button" class="ds-tab" disabled><Icon name="sliders-horizontal" /><span>Керування</span></button>
             </nav>
 
             <p class="ds-toast" data-toast role="status" aria-live="polite"></p>
@@ -609,6 +633,113 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
   .studio-intro .lead {
     max-width: 58ch;
     font-size: clamp(1rem, 0.95rem + 0.25vw, 1.12rem);
+  }
+  /* ---------- Simple studio: three settings left, the shop right ---------- */
+  .studio-simple {
+    display: grid;
+    align-content: center;
+    gap: 28px;
+  }
+  .simple-field {
+    display: grid;
+    gap: 12px;
+  }
+  .simple-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .simple-num {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--muted);
+    font: 600 0.85rem var(--font-text);
+  }
+  .simple-input {
+    width: 100%;
+    height: 54px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      var(--shadow-soft);
+    color: var(--ink);
+    font: 600 1.12rem var(--font-text);
+    transition: box-shadow 0.25s var(--ease-out);
+  }
+  .simple-input::placeholder {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .simple-input:focus {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 2px var(--accent),
+      0 0 0 5px var(--accent-soft);
+  }
+  .simple-swatches {
+    display: flex;
+    gap: 12px;
+  }
+  .simple-sw {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sw);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 0 transparent;
+    cursor: pointer;
+    transition: box-shadow 0.25s var(--ease-out), scale 0.25s var(--ease-out);
+  }
+  .simple-sw:hover {
+    scale: 1.06;
+  }
+  .simple-sw[aria-checked='true'] {
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 0 0 3px var(--bg),
+      0 0 0 5px var(--ink);
+  }
+  .simple-tpls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .simple-tpl {
+    height: 48px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-2);
+    font: 500 0.98rem var(--font-text);
+    cursor: pointer;
+    transition: box-shadow 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
+  }
+  .simple-tpl:hover {
+    background: var(--hover-soft);
+  }
+  .simple-tpl[aria-checked='true'] {
+    box-shadow: inset 0 0 0 2px var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .simple-buy {
+    justify-self: start;
   }
   .studio-live {
     display: inline-flex;
@@ -744,7 +875,7 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     font-size: 0.9rem;
     font-weight: 600;
     line-height: 1.3;
-    box-shadow: 0 14px 30px -12px var(--accent-glow);
+    box-shadow: 0 14px 30px -12px var(--shadow-tint);
   }
   /* Next to its target: a small label with a pointer, above or below the control. */
   .coach[data-side='near'] {
@@ -1718,7 +1849,7 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     --ds-line: rgba(20, 20, 22, 0.08);
     --da: #111113;
     --da-ink: #ffffff;
-    --ds-font: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --ds-font: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --ds-r-card: 16px;
     --ds-r-ctrl: 12px;
     --ds-r-pill: 9999px;
@@ -1728,6 +1859,9 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     --status-ink: var(--ds-ink);
     --ds-top: 12cqw;
     height: 100%;
+    /* Clip to the glass's curve as well: Safari lets animated layers (the promo strip, the sheet)
+       slip past border-radius + overflow, which squared the top corners. */
+    clip-path: inset(0 round 13.1cqw);
     background: var(--ds-bg);
     color: var(--ds-ink);
     font-family: var(--ds-font);
@@ -1948,10 +2082,6 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
   .dphone[data-template='minimal'] .tb-hero--short,
   .dphone[data-template='full_screen'] .tb-hero--screen {
     display: block;
-  }
-  /* Templates with an opening picture carry the controls on it, so the plain bar goes. */
-  .dphone:not([data-template='editorial']) .ds-head {
-    display: none;
   }
   .dphone[data-template='editorial'] .ds-chips {
     display: none;
@@ -2430,6 +2560,14 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
   }
   .ds-done.is-done .ds-spinner {
     display: none;
+  }
+  /* The spinner only turns while the payment screen is up, and the promo strip only runs while the
+     studio is on screen: endless animations elsewhere keep the page drawing frames for nothing. */
+  .dphone:not([data-screen='done']) .ds-spinner {
+    animation: none;
+  }
+  .studio.is-offscreen .ds-promo-track {
+    animation-play-state: paused;
   }
   .ds-done.is-done .ds-check {
     display: block;
@@ -3106,7 +3244,7 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     border-radius: calc(var(--r-card) - 8px);
     background: var(--stage-bg);
     color: #f4f4f5;
-    box-shadow: 0 24px 60px -24px rgba(10, 10, 11, 0.55), 0 30px 70px -40px var(--accent-glow);
+    box-shadow: 0 24px 60px -24px rgba(10, 10, 11, 0.55), 0 30px 70px -40px var(--shadow-tint);
     opacity: 0;
     transform: translateY(24px);
     pointer-events: none;
@@ -3284,6 +3422,424 @@ const fmt = (n: number) => `${n.toLocaleString('uk-UA').replace(/[  ]/g, ' ')
     .ds-spinner,
     .ds-promo-track {
       animation: none !important;
+    }
+  }
+
+
+  /* ---------- Storefront as the app draws it (shots in src/assets/shots/store) ----------
+     Every size is in cqw of the phone, measured off the 927px-wide screenshots (1 screenshot px is
+     about 0.1cqw), so the type, tabs, cards and nav keep the app's proportions at any phone size and
+     in every template and colour. */
+  .dphone {
+    --ds-tile: #f2f2f4;
+    --ds-photo: #f2f2f4;
+    --ds-raised: #ffffff;
+    --ds-pad: 3.3cqw;
+  }
+  .dphone-screen.is-dark {
+    --ds-tile: #151517;
+    --ds-raised: #1c1c1e;
+  }
+  .ds-promo {
+    height: 6.4cqw;
+    background: color-mix(in srgb, var(--ds-ink) 3%, var(--ds-bg));
+    color: var(--ds-ink);
+    font-size: 2.3cqw;
+    font-weight: 500;
+  }
+  .ds-promo-track {
+    gap: 3.4cqw;
+    padding-inline: 3.4cqw;
+    letter-spacing: 0.04em;
+  }
+  .ds-promo-track :global(span + span)::before {
+    margin-right: 3.4cqw;
+  }
+  .ds-promo-track :global(span:first-child)::before {
+    content: '✦';
+    margin-right: 2.4cqw;
+  }
+  .dphone:not([data-promo='off']) .dscreen {
+    top: calc(var(--ds-top) + 6.4cqw);
+  }
+  .dscreen {
+    gap: 0;
+    padding: 0 var(--ds-pad) 3cqw;
+  }
+  .dscreen--catalog {
+    bottom: 0;
+    padding-bottom: 20cqw;
+  }
+  .dphone .ds-head,
+  .dscreen--catalog .ds-head {
+    display: flex;
+    min-height: 0;
+    padding-top: 3.4cqw;
+    gap: 2cqw;
+  }
+  .ds-brand {
+    gap: 1.6cqw;
+  }
+  .ds-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 4.6cqw;
+    height: 4.6cqw;
+    color: var(--ds-ink);
+  }
+  .ds-mark :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+  .ds-logo {
+    width: 5.6cqw;
+    height: 5.6cqw;
+  }
+  .ds-logo:not([hidden]) + .ds-shop,
+  .ds-brand:has(.ds-logo:not([hidden])) .ds-mark {
+    display: none;
+  }
+  .ds-shop {
+    font-size: 5.6cqw;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .ds-title {
+    font-size: 4.6cqw;
+  }
+  .ds-icons {
+    gap: 2.2cqw;
+  }
+  .ds-icons span,
+  .ds-back {
+    width: 7.6cqw;
+    height: 7.6cqw;
+    border-radius: 2.2cqw;
+    background: var(--ds-raised);
+    box-shadow: inset 0 0 0 1px var(--ds-line);
+    font-size: 3.4cqw;
+  }
+  /* Category tabs: plain words, the current one bold and underlined, the grid toggle at the end. */
+  .ds-chips {
+    align-items: center;
+    gap: 4.4cqw;
+    margin: 2.2cqw calc(var(--ds-pad) * -1) 0;
+    padding: 0 var(--ds-pad);
+    height: 7.6cqw;
+  }
+  .ds-chip {
+    position: relative;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ds-ink);
+    opacity: 0.78;
+    font-size: 3.1cqw;
+    font-weight: 500;
+  }
+  .ds-chip[aria-pressed='true'] {
+    background: none;
+    color: var(--ds-ink);
+    opacity: 1;
+    font-weight: 700;
+  }
+  .ds-chip[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: -0.4cqw;
+    right: -0.4cqw;
+    bottom: 0;
+    height: 0.45cqw;
+    border-radius: 1cqw;
+    background: var(--ds-ink);
+  }
+  .ds-chips-grid {
+    flex: none;
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    font-size: 3.6cqw;
+    color: var(--ds-ink);
+  }
+
+  /* Template blocks under the tabs. */
+  .dphone[data-template='classic'] .tb-banner,
+  .dphone[data-template='full_screen'] .tb-full {
+    display: block;
+  }
+  .tb-banner {
+    position: relative;
+    margin: 2.8cqw 0 0;
+    height: 25cqw;
+    border-radius: 2.8cqw;
+    overflow: hidden;
+    background: #1b1b1d;
+    color: #fff;
+  }
+  .tb-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(10, 10, 12, 0.92) 0%, rgba(10, 10, 12, 0.6) 48%, rgba(10, 10, 12, 0.1) 100%);
+  }
+  .tb-banner-copy {
+    position: absolute;
+    z-index: 2;
+    left: 5.4cqw;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    gap: 0.9cqw;
+  }
+  .tb-eyebrow {
+    font-size: 2.8cqw;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .tb-banner-title {
+    font-size: 5.2cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .tb-banner-sub {
+    font-size: 2.8cqw;
+    opacity: 0.86;
+  }
+  .tb-banner-go {
+    position: absolute;
+    z-index: 2;
+    right: 3.8cqw;
+    bottom: 3.4cqw;
+    display: grid;
+    place-items: center;
+    width: 6.6cqw;
+    height: 6.6cqw;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    font-size: 3cqw;
+  }
+  .tb-full {
+    position: relative;
+    margin: 0 calc(var(--ds-pad) * -1);
+    height: 150cqw;
+    overflow: hidden;
+    background: #1b1b1d;
+    color: #fff;
+  }
+  .tb-full::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(20, 20, 22, 0.55) 72%, rgba(20, 20, 22, 0.85));
+  }
+  .tb-full .tb-media {
+    object-position: 50% 0;
+  }
+  .tb-full-copy {
+    position: absolute;
+    z-index: 1;
+    left: 6.8cqw;
+    right: 6.8cqw;
+    bottom: 22cqw;
+    display: grid;
+    justify-items: start;
+    gap: 2cqw;
+  }
+  .tb-eyebrow--wide {
+    font-size: 2.5cqw;
+    letter-spacing: 0.22em;
+  }
+  .tb-full-title {
+    font-size: 6.6cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+  .tb-full-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2cqw;
+    height: 8.4cqw;
+    padding: 0 4cqw;
+    margin-top: 1.2cqw;
+    border-radius: 99px;
+    background: #fff;
+    color: #111;
+    font-size: 2.2cqw;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .tb-dots {
+    justify-self: center;
+    display: flex;
+    gap: 1.2cqw;
+    margin-top: 2.4cqw;
+  }
+  .tb-dots i {
+    width: 1.5cqw;
+    height: 1.5cqw;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .tb-dots i:first-child {
+    background: #fff;
+  }
+
+  /* Product grid: three columns of tiles, photo on top, name, price and the round add button. */
+  .ds-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2cqw;
+    margin-top: 2.8cqw;
+  }
+  .ds-card {
+    border-radius: 2.8cqw;
+    background: var(--ds-tile);
+    box-shadow: none;
+    border: 0;
+    padding: 0.8cqw 1.6cqw 2cqw;
+  }
+  .ds-card-hit {
+    gap: 0.4cqw;
+  }
+  .ds-img {
+    aspect-ratio: 1 / 0.9;
+    border-radius: 2cqw;
+    background: var(--ds-photo);
+    margin-bottom: 0.8cqw;
+  }
+  .ds-img :global(img) {
+    object-fit: contain;
+  }
+  .ds-name {
+    font-size: 3.2cqw;
+    line-height: 1.2;
+    padding-right: 6cqw;
+  }
+  .ds-price {
+    font-size: 3.6cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    gap: 0 1cqw;
+    padding-right: 6cqw;
+  }
+  .ds-price :global(s),
+  .ds-price s {
+    font-size: 2.4cqw;
+  }
+  .ds-add {
+    right: 1.4cqw;
+    bottom: 2cqw;
+    width: 5.4cqw;
+    height: 5.4cqw;
+    background: var(--ds-raised);
+    font-size: 2.8cqw;
+  }
+
+  /* Floating bottom nav: one pill, the current tab on its own soft pill. */
+  .ds-tabs {
+    left: var(--ds-pad);
+    right: var(--ds-pad);
+    bottom: 2cqw;
+    height: 13.5cqw;
+    padding: 1cqw;
+    border-radius: 99px;
+    background: var(--ds-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--ds-line),
+      0 2cqw 5cqw -2cqw rgba(0, 0, 0, 0.22);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ds-tab {
+    height: 100%;
+    gap: 0.6cqw;
+    border-radius: 99px;
+    font-size: 2.8cqw;
+  }
+  .ds-tab :global(.icon) {
+    font-size: 3.8cqw;
+  }
+  .ds-tab {
+    color: var(--ds-ink);
+  }
+  .dphone[data-screen='catalog'] .ds-tab[data-tab-id='catalog'],
+  .dphone[data-screen='cart'] .ds-tab[data-tab-id='cart'] {
+    background: color-mix(in srgb, var(--ds-ink) 7%, var(--ds-raised));
+    font-weight: 700;
+  }
+
+  /* ---------- Simple studio layout (last, so it wins over the editor layout above) ---------- */
+  .studio--simple .studio-clock,
+  .studio--simple .studio-col--panel,
+  .studio--simple .step-head,
+  .studio--simple .ed-bar,
+  .studio--simple .ed-dock,
+  .studio--simple .ed-sel,
+  .studio--simple ~ .coach,
+  .studio--simple .coach,
+  .studio--simple .coach-ring {
+    display: none !important;
+  }
+  .studio--simple .studio-head {
+    grid-template-columns: 1fr;
+  }
+  /* Settings line up with the heading on the left; the phone stands in the middle of the rest. */
+  .studio--simple .studio-grid {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    justify-content: stretch;
+    align-items: stretch;
+    gap: clamp(40px, 7vw, 120px);
+  }
+  .studio--simple .studio-col--phone {
+    align-items: center;
+  }
+  .studio--simple .studio-simple {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .studio--simple .studio-col--phone {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  /* After the order the bot takes the settings' place, at the phone's height. */
+  .studio--simple .studio-col--owner {
+    display: none;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .studio--simple.is-buy .studio-simple {
+    display: none;
+  }
+  .studio--simple.is-buy .studio-col--owner {
+    display: flex;
+  }
+  @media (max-width: 860px) {
+    .studio--simple .studio-grid {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .studio--simple .studio-simple,
+    .studio--simple .studio-col--owner {
+      width: min(100%, 440px);
+    }
+    .studio--simple .studio-col--phone {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    /* On one column the bot comes right under the phone, where the buyer just paid. */
+    .studio--simple .studio-col--owner {
+      grid-row: 3;
     }
   }
 </style>

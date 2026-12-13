@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { initDemo } from './demo';
 import { initPointer } from './pointer';
+import { NBU_USD_URL, billedText, uah } from '../lib/uah';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,6 +12,11 @@ const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const EASE = 'expo.out';
+// One calm reveal for the whole page: a fade and a short rise, no blur, no scale, no word-by-word.
+// Text and cards settle quietly; only the product screens are allowed to move with intent.
+const RISE = 12;
+const RISE_EASE = 'power3.out';
+const RISE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = document) =>
   scope.querySelector<T>(sel);
@@ -208,27 +214,39 @@ function startNotifCycle() {
   const items = $$('[data-notif-item]');
   const notif = $('[data-notif]');
   if (items.length < 2 || !notif || reduceMotion) return;
-  let i = 0;
+  // A stack like iOS: data-pos 0 is the newest on top, 1 and 2 below it, 3 is out of sight. Each
+  // beat the oldest hidden one comes back as the newest order, dropping in from above while the
+  // others slide down a place; the times under the app name move with them.
+  const ago = ['щойно', '2 хв тому', '6 хв тому'];
   let visible = true;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(notif);
+  // Newest first; the first three are on show.
+  const order = [...items];
+  let lastOrder = Number(/#(\d+)/.exec(order[0].textContent ?? '')?.[1] ?? 0);
+  const place = () =>
+    order.forEach((el, k) => {
+      el.dataset.pos = String(Math.min(k, 3));
+      const time = $('[data-notif-ago]', el);
+      if (time && k < 3) time.textContent = ago[k];
+    });
   window.setInterval(() => {
     if (!visible || document.hidden) return;
-    const cur = items[i];
-    i = (i + 1) % items.length;
-    const next = items[i];
-    gsap
-      .timeline()
-      .to(cur, { autoAlpha: 0, y: -10, filter: 'blur(4px)', duration: 0.35, ease: 'power2.in' })
-      .set(cur, { y: 0, filter: 'blur(0px)' })
-      .fromTo(next, { autoAlpha: 0, y: 12, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.7, ease: EASE })
-      .fromTo(notif, { scale: 0.97 }, { scale: 1, duration: 0.7, ease: EASE }, '<')
-      .add(() => orderLanded(notif), '<');
-    cur.classList.remove('is-active');
-    next.classList.add('is-active');
+    // The oldest comes back as the newest order: parked just above the stack, then let go.
+    const incoming = order.pop()!;
+    order.unshift(incoming);
+    // Each arrival is the next order number after the newest one shown.
+    const title = $('.ios-title', incoming);
+    if (title) title.textContent = title.textContent!.replace(/#\d+/, `#${++lastOrder}`);
+    incoming.dataset.pos = '-1';
+    void incoming.offsetWidth;
+    window.setTimeout(() => {
+      place();
+      orderLanded(notif);
+    }, 30);
   }, 4200);
 }
 
-// Each paid order: a ring leaves the notification and the light behind the phones flares once.
+// Each paid order: a ring leaves the notification.
 function orderLanded(notif: HTMLElement) {
   notif.classList.remove('is-ping');
   void notif.offsetWidth;
@@ -238,18 +256,6 @@ function orderLanded(notif: HTMLElement) {
     duration: 1100,
     easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
   });
-  const aura = $('[data-hero-aura]');
-  if (aura)
-    gsap.fromTo(aura, { '--flare': 1.45, '--flare-s': 1.06 }, { '--flare': 1, '--flare-s': 1, duration: 1.8, ease: 'power3.out' });
-}
-
-// Ambient light loops only while it is on screen.
-function auras() {
-  if (reduceMotion) return;
-  const io = new IntersectionObserver((entries) =>
-    entries.forEach((e) => e.target.classList.toggle('is-still', !e.isIntersecting)),
-  );
-  $$('.aura').forEach((el) => io.observe(el));
 }
 
 function heroMotion() {
@@ -318,27 +324,9 @@ function heroMotion() {
   });
 }
 
-function magnetic() {
-  if (reduceMotion || !finePointer) return;
-  $$('[data-magnetic]').forEach((el) => {
-    const x = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
-    const y = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      x((e.clientX - (r.left + r.width / 2)) * 0.18);
-      y((e.clientY - (r.top + r.height / 2)) * 0.28);
-    });
-    el.addEventListener('pointerleave', () => {
-      x(0);
-      y(0);
-    });
-  });
-}
-
 /* ---------- Chat to order story ---------- */
-// Everything is on screen from the start; nothing waits for a timeline. As the screen arrives its
-// parts come into focus one by one, the way Apple opens a section: the Direct window with its
-// messages settling in a quick cascade, the Cartium phone, then the two lines of the claim.
+// Everything is on screen from the start; nothing waits for a timeline. As the screen arrives the
+// copy fades in, the two phones settle into place and the Direct messages follow in a quick cascade.
 function storyReveal(onShown: () => void) {
   const section = $('[data-story]');
   if (!section) return;
@@ -350,10 +338,11 @@ function storyReveal(onShown: () => void) {
   const bubbles = $$('[data-bubble]', ig);
   const tg = $('[data-tg]', section)!;
   const [igLabel, tgLabel] = $$('[data-story-label]', section);
-  const panel = { autoAlpha: 0, y: 56, scale: 0.96, filter: 'blur(14px)' };
-  gsap.set([...claim, igLabel, ig, tgLabel, tg], panel);
-  gsap.set(bubbles, { autoAlpha: 0, y: 18, filter: 'blur(8px)' });
-  const into = { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', ease: EASE, clearProps: 'filter,transform' };
+  // The two phones settle into place a little further than text does: they are the product.
+  gsap.set([...claim, igLabel, tgLabel], { autoAlpha: 0, y: RISE });
+  gsap.set([ig, tg], { autoAlpha: 0, y: 28 });
+  gsap.set(bubbles, { autoAlpha: 0, y: 6 });
+  const into = { autoAlpha: 1, y: 0, ease: RISE_EASE, clearProps: 'transform' };
   ScrollTrigger.create({
     trigger: grid,
     start: 'top 85%',
@@ -361,10 +350,9 @@ function storyReveal(onShown: () => void) {
     onEnter: () =>
       gsap
         .timeline({ onComplete: onShown })
-        .to([igLabel, ig], { ...into, duration: 1.5 }, 0.1)
-        .to(bubbles, { ...into, duration: 0.9, stagger: 0.045 }, 0.4)
-        .to([tgLabel, tg], { ...into, duration: 1.5 }, 0.3)
-        .to(claim, { ...into, duration: 1.4, stagger: 0.22 }, 0.5),
+        .to([...claim, igLabel, tgLabel], { ...into, duration: 0.6 }, 0)
+        .to([ig, tg], { ...into, duration: 0.9, stagger: 0.08 }, 0.05)
+        .to(bubbles, { ...into, duration: 0.4, stagger: 0.03 }, 0.35),
   });
 }
 
@@ -660,6 +648,43 @@ function growth() {
   });
 }
 
+/* ---------- Hryvnia at today's NBU rate ---------- */
+// The build puts the day's rate into the HTML; here the figures follow the NBU rate for today, so a
+// page built last week still shows the current price. Cached for the session; no cookies, no referrer.
+async function uahLive() {
+  const billed = $$('[data-billed]');
+  const spans = $$('[data-uah]');
+  if (!billed.length && !spans.length) return;
+  let rate = 0;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem('cartium-nbu-usd') || 'null');
+    if (cached && Date.now() - cached.t < 6 * 36e5) rate = cached.rate;
+  } catch {}
+  if (!rate) {
+    try {
+      const r = await fetch(NBU_USD_URL, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      rate = Number((await r.json())?.[0]?.rate) || 0;
+      if (rate) sessionStorage.setItem('cartium-nbu-usd', JSON.stringify({ rate, t: Date.now() }));
+    } catch {
+      return;
+    }
+  }
+  if (!rate) return;
+  const yearly = $('[data-pricing] [data-period="yearly"]')?.getAttribute('aria-checked') === 'true';
+  billed.forEach((el) => {
+    const m = Number(el.dataset.usdMonthly);
+    const y = Number(el.dataset.usdYearly);
+    if (!m || !y) return;
+    el.dataset.monthlyText = billedText('monthly', m, y, rate);
+    el.dataset.yearlyText = billedText('yearly', m, y, rate);
+    el.textContent = yearly ? el.dataset.yearlyText : el.dataset.monthlyText;
+  });
+  spans.forEach((el) => {
+    const usd = Number(el.dataset.usd);
+    if (usd) el.textContent = `≈ ${uah(usd, rate)}`;
+  });
+}
+
 /* ---------- Pricing ---------- */
 function pricing() {
   const section = $('[data-pricing]');
@@ -682,6 +707,13 @@ function pricing() {
     });
     billed.forEach((el) => (el.textContent = el.dataset[`${period}Text`] ?? ''));
   });
+  // Arrived from the launch-prices card on another page: open the prices on the yearly tab.
+  try {
+    if (sessionStorage.getItem('cartium-period') === 'yearly') {
+      sessionStorage.removeItem('cartium-period');
+      group.querySelector<HTMLElement>('[data-period="yearly"]')?.click();
+    }
+  } catch {}
 
   // One lit card at a time: the one under the pointer or focus, back to Pro when you leave.
   const cards = $$('[data-plan]', section);
@@ -704,12 +736,12 @@ function reveals() {
   groups.forEach((sel) => {
     const items = $$(sel);
     if (!items.length) return;
-    // Cards come into focus rather than just fading: a short rise out of a soft blur. Cards on
+    // A row of cards settles almost together: a fade and a short rise, 40 ms apart. Cards on
     // screen at load come in straight away; only those already scrolled past are left alone.
     const below = items.filter((el) => el.getBoundingClientRect().bottom > 0);
     if (!below.length) return;
     below.forEach((el) => el.setAttribute('data-rv', ''));
-    gsap.set(below, { autoAlpha: 0, y: 48, scale: 0.97, filter: 'blur(14px)' });
+    gsap.set(below, { autoAlpha: 0, y: RISE });
     ScrollTrigger.batch(below, {
       start: 'top 90%',
       once: true,
@@ -717,13 +749,11 @@ function reveals() {
         gsap.to(batch, {
           autoAlpha: 1,
           y: 0,
-          scale: 1,
-          filter: 'blur(0px)',
-          duration: 1.4,
-          stagger: 0.12,
-          ease: EASE,
+          duration: 0.6,
+          stagger: 0.04,
+          ease: RISE_EASE,
           overwrite: true,
-          clearProps: 'filter,transform',
+          clearProps: 'transform',
         }),
     });
   });
@@ -772,105 +802,31 @@ function compare() {
 }
 
 /* ---------- Headlines ---------- */
-// Wrap each word of a heading in a mask so it can rise into place. Non-breaking spaces stay
-// inside a word, so pairs like «за вечір» move as one.
-function splitWords(el: HTMLElement) {
-  el.setAttribute('aria-label', el.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-  const walk = (node: Node) => {
-    [...node.childNodes].forEach((child) => {
-      if (child.nodeType === Node.TEXT_NODE) {
-        const frag = document.createDocumentFragment();
-        (child.textContent ?? '').split(/( +)/).forEach((part) => {
-          if (!part) return;
-          if (/^ +$/.test(part)) {
-            frag.append(part);
-            return;
-          }
-          const outer = document.createElement('span');
-          outer.className = 'rw';
-          outer.setAttribute('aria-hidden', 'true');
-          const inner = document.createElement('span');
-          inner.className = 'rw-i';
-          inner.textContent = part;
-          outer.append(inner);
-          frag.append(outer);
-        });
-        child.replaceWith(frag);
-      } else if (child.nodeType === Node.ELEMENT_NODE) walk(child);
-    });
-  };
-  walk(el);
-}
-
-// Section headlines rise word by word out of a mask as they come into view, then the copy and
-// buttons beside them follow out of a soft blur, the way Apple's product pages open a section.
-// Big panels marked data-rise grow into place with the scroll.
+// A section head opens as one block: the heading, its lead and buttons fade in and rise 12px
+// together, with only a breath between them. Big panels marked data-rise settle with the scroll.
 function headlines() {
   if (reduceMotion) return;
   $$('main section:not([data-hero]) .h2').forEach((h) => {
     if (h.getBoundingClientRect().bottom < 0) return;
-    // Chrome headings paint their gradient across the whole line, so they rise as one block.
-    const chrome = h.querySelector('.chrome-text');
-    if (!chrome) splitWords(h);
-    const words = chrome ? [] : $$('.rw-i', h);
     const followers = [...(h.parentElement?.children ?? [])].filter((el) => el !== h) as HTMLElement[];
-    if (chrome) gsap.set(h, { clipPath: 'inset(0 0 100% 0)', y: 40 });
-    else gsap.set(words, { yPercent: 115 });
-    [h, ...followers].forEach((el) => el.setAttribute('data-rv', ''));
-    gsap.set(followers, { autoAlpha: 0, y: 40, filter: 'blur(14px)' });
+    const head = [h, ...followers];
+    head.forEach((el) => el.setAttribute('data-rv', ''));
+    gsap.set(head, { autoAlpha: 0, y: RISE });
     ScrollTrigger.create({
       trigger: h,
       start: 'top 88%',
       once: true,
-      onEnter: () => {
-        const tl = gsap.timeline();
-        if (chrome) tl.to(h, { clipPath: 'inset(0 0 -20% 0)', y: 0, duration: 1.3, ease: EASE });
-        else tl.to(words, { yPercent: 0, duration: 1.2, stagger: 0.055, ease: EASE });
-        tl.to(
-          followers,
-          { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.4, stagger: 0.16, ease: EASE, clearProps: 'filter' },
-          0.35,
-        );
-      },
+      onEnter: () => gsap.to(head, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: RISE_EASE, clearProps: 'transform' }),
     });
   });
 
   $$('[data-rise]').forEach((el) =>
     gsap.fromTo(
       el,
-      { scale: 0.93, y: 48, autoAlpha: 0.25 },
-      { scale: 1, y: 0, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 62%', scrub: 0.6 } },
+      { y: 24, autoAlpha: 0.4 },
+      { y: 0, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 70%', scrub: 0.6 } },
     ),
   );
-}
-
-/* ---------- Statements that fill as you read ---------- */
-// A long lead marked data-fill starts faint and lights up word by word with the scroll, the way
-// Apple's product pages read a sentence out to you.
-function fillText() {
-  if (reduceMotion) return;
-  $$('[data-fill]').forEach((p) => {
-    const walk = (node: Node) =>
-      [...node.childNodes].forEach((child) => {
-        if (child.nodeType !== Node.TEXT_NODE) return walk(child);
-        const frag = document.createDocumentFragment();
-        (child.textContent ?? '').split(/(\s+)/).forEach((part) => {
-          if (!part.trim()) return frag.append(part);
-          const w = document.createElement('span');
-          w.className = 'fill-w';
-          w.textContent = part;
-          frag.append(w);
-        });
-        child.replaceWith(frag);
-      });
-    walk(p);
-    p.classList.add('is-fill');
-    gsap.fromTo(
-      $$('.fill-w', p),
-      { opacity: 0.2 },
-      { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 90%', end: 'bottom 40%', scrub: 0.4 } },
-    );
-  });
 }
 
 /* ---------- Facts count up ---------- */
@@ -964,9 +920,10 @@ function stickyCta() {
 }
 
 /* ---------- Everything else ---------- */
-// Every other block on the page (a paragraph, a list item, a button, a card, a phone) comes into
-// focus on its own as it scrolls in: a rise out of a soft blur, neighbours a beat apart. It runs as a
-// Web Animation that is cancelled once it ends, so it never leaves styles behind on the element.
+// Every other block on the page (a paragraph, a list item, a button, a card, a phone) fades in with
+// a 12px rise as it scrolls in; phones and pictures settle from a little further, since they are
+// the product. Neighbours are 40 ms apart, so a group reads as one. It runs as a Web Animation that
+// is cancelled once it ends, so it never leaves styles behind on the element.
 function autoReveal() {
   if (reduceMotion || !('animate' in Element.prototype)) return;
   const blocks = 'h2, h3, h4, p, li, .btn, figure, article, table, picture, img, dl, blockquote, [role="tablist"], [role="radiogroup"], .iphone, .dchat';
@@ -980,18 +937,12 @@ function autoReveal() {
     return r.height > 0 && r.bottom > 0;
   });
   const anims = new Map<Element, Animation>();
-  // Pictures and phones open out of a slightly smaller rounded window instead of rising; the window
-  // ends well outside the box so shadows are never clipped.
   const media = 'figure, picture, img, .iphone';
-  const opening: Keyframe[] = [
-    { opacity: 0, clipPath: 'inset(10% 10% 10% 10% round 44px)', scale: '0.96' },
-    { opacity: 1, offset: 0.35 },
-    { clipPath: 'inset(-40% -40% -40% -40% round 44px)', scale: '1' },
-  ];
   items.forEach((el) => {
-    const a = el.animate(el.matches(media) ? opening : [{ opacity: 0, translate: '0 36px', filter: 'blur(10px)' }, {}], {
-      duration: el.matches(media) ? 1400 : 1150,
-      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    const isMedia = el.matches(media);
+    const a = el.animate([{ opacity: 0, translate: `0 ${isMedia ? 28 : RISE}px` }, {}], {
+      duration: isMedia ? 900 : 600,
+      easing: RISE_CSS,
       fill: 'both',
     });
     a.pause();
@@ -1005,61 +956,12 @@ function autoReveal() {
           io.unobserve(e.target);
           const a = anims.get(e.target)!;
           a.onfinish = () => a.cancel();
-          window.setTimeout(() => a.play(), Math.min(i * 85, 510));
+          window.setTimeout(() => a.play(), Math.min(i * 40, 160));
         });
     },
     { rootMargin: '0px 0px -8% 0px' },
   );
   items.forEach((el) => io.observe(el));
-}
-
-/* ---------- Section glows ---------- */
-// Each .glow sits on its object: centred on it and a margin larger all round, so the light falls
-// around the thing it belongs to. data-glow-span borrows the height of another element
-// (the Cartium column of the comparison takes the table's height). data-glow-follow moves the
-// light to the last element that matches it (the number of the launch step reached so far). Kept in step with
-// the layout.
-function glows() {
-  $$('[data-glow-for]').forEach((glow) => {
-    const host = glow.parentElement!;
-    const first = $(glow.dataset.glowFor!, host);
-    if (!first) return;
-    const follow = glow.dataset.glowFollow;
-    let target = first;
-    const span = glow.dataset.glowSpan ? $(glow.dataset.glowSpan, host) : null;
-    // Layout boxes, not screen boxes: some hosts are mid-way through a scroll scale (data-rise).
-    const box = (el: HTMLElement) => {
-      let x = 0;
-      let y = 0;
-      for (let e: HTMLElement | null = el; e && e !== host; e = e.offsetParent as HTMLElement | null) {
-        x += e.offsetLeft;
-        y += e.offsetTop;
-      }
-      return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-    };
-    const place = () => {
-      if (follow) target = $$(follow, host).pop() ?? first;
-      const t = box(target);
-      const v = span ? box(span) : t;
-      if (!t.w || !v.h) return;
-      // A margin of light around the object: generous for a phone, held in for a wide row.
-      const w = t.w + Math.min(t.w * 0.7, 420) + 80;
-      const h = Math.max(v.h * 1.3 + 120, Math.min(w * 0.55, 560));
-      glow.style.setProperty('--g-x', `${t.x + t.w / 2}px`);
-      glow.style.setProperty('--g-y', `${v.y + v.h / 2}px`);
-      glow.style.setProperty('--g-w', `${w}px`);
-      glow.style.setProperty('--g-h', `${h}px`);
-      // The first placement lands at once; only later moves glide (.is-placed).
-      if (!glow.classList.contains('is-placed')) requestAnimationFrame(() => glow.classList.add('is-placed'));
-    };
-    const ro = new ResizeObserver(place);
-    ro.observe(host);
-    ro.observe(target);
-    if (follow) new MutationObserver(place).observe(host, { subtree: true, attributeFilter: ['class'] });
-    // Sections far down the page may not be laid out yet; measure again as they come near.
-    new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && place(), { rootMargin: '50% 0px' }).observe(host);
-    place();
-  });
 }
 
 /* ---------- Boot ---------- */
@@ -1071,10 +973,7 @@ const idle = (fn: () => void) => {
 };
 
 heroMotion();
-glows();
-magnetic();
 spotlight();
-auras();
 window.setTimeout(startNotifCycle, 2200);
 
 // Entrances are wired straight away rather than on idle: whatever is on screen at load is hidden
@@ -1083,7 +982,6 @@ storyReveal(storyShop);
 compare();
 headlines();
 reveals();
-fillText();
 factCount();
 drawTicks();
 autoReveal();
@@ -1093,6 +991,7 @@ idle(() => {
   stickyCta();
   growth();
   pricing();
+  uahLive();
   const mm = gsap.matchMedia();
   launch(mm);
   showcase();

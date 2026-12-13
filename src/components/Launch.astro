@@ -7,7 +7,7 @@ const steps = [
   {
     time: '5 хв',
     title: 'Створіть магазин у боті',
-    text: `У @${BOT_HANDLE} натисніть «Створити мій магазин», введіть назву і токен бота з @BotFather.`,
+    text: `У @${BOT_HANDLE} натисніть «Створити магазин» і введіть назву. Бота для магазину Telegram створить сам.`,
     icon: 'storefront',
   },
   {
@@ -38,7 +38,6 @@ const steps = [
     </div>
 
     <div class="steps-wrap glow-host">
-    <div class="aura glow glow--follow" data-glow-for="[data-step] .step-num" data-glow-follow="[data-step].is-active .step-num" aria-hidden="true"></div>
     <div class="steps-line" aria-hidden="true"><span class="steps-peek" data-steps-peek></span><span class="steps-fill" data-steps-fill></span></div>
     <ol class="steps">
       {steps.map((s, i) => (
@@ -133,7 +132,7 @@ const steps = [
     color: var(--on-accent);
     box-shadow:
       0 0 0 6px var(--accent-soft),
-      0 16px 30px -14px var(--accent-glow);
+      0 16px 30px -14px var(--shadow-tint);
     scale: 1.04;
   }
   .step-time {

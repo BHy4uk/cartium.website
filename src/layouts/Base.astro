@@ -3,9 +3,10 @@ import '../styles/global.css';
 // The hero headline is set in Bold; SemiBold is only needed below the fold.
 import fontDisplay from '../assets/fonts/FixelDisplay-Bold.woff2?url';
 import fontText from '../assets/fonts/FixelText-Regular.woff2?url';
-import { SUPPORT_URL, BOT_URL, DOCS_URL } from '../config';
+import { SUPPORT_URL, BOT_URL, DOCS_URL, LAUNCH_PROMO, LAUNCH_PROMO_UNTIL, promoEndsAt, SOCIALS } from '../config';
 import { href } from '../lib/site';
 import Consent from '../components/Consent.astro';
+import Promo from '../components/Promo.astro';
 
 const analytics = Boolean(import.meta.env.PUBLIC_GTM_ID);
 
@@ -46,7 +47,7 @@ const graph: Record<string, unknown>[] = [
     name: 'Cartium',
     url: home,
     logo: { '@type': 'ImageObject', url: abs('/apple-touch-icon.png'), width: 180, height: 180 },
-    sameAs: [BOT_URL, DOCS_URL],
+    sameAs: [BOT_URL, DOCS_URL, ...SOCIALS.filter((s) => s.url).map((s) => s.url)],
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: SUPPORT_URL, availableLanguage: ['uk'] },
   },
   {
@@ -139,6 +140,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
   <body>
     <a class="skip-link" href="#main">Перейти до змісту</a>
     <slot />
+    {LAUNCH_PROMO && !noindex && !(LAUNCH_PROMO_UNTIL && Date.now() > promoEndsAt(LAUNCH_PROMO_UNTIL)) && <Promo />}
     {analytics && <Consent />}
     {analytics && (
       <script>

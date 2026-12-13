@@ -5,7 +5,7 @@ import Base, { type Crumb } from './Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import { SIGNUP_URL, TRIAL_DAYS } from '../config';
+import { SIGNUP_URL, TRIAL } from '../config';
 import { href } from '../lib/site';
 
 interface Props {
@@ -53,7 +53,7 @@ const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation,
         </a>
         <a class="btn btn-ghost" href={href('/#demo')}>Спробувати демо</a>
       </div>
-      <p class="page-note"><Icon name="seal-check" /> {TRIAL_DAYS} днів безкоштовно, картка не потрібна</p>
+      <p class="page-note"><Icon name="seal-check" /> {TRIAL} безкоштовно з усіма можливостями Pro, картка не потрібна</p>
       </>)}
     </header>
 
@@ -65,7 +65,7 @@ const { title, description, breadcrumbs, schema, eyebrow, h1, lead, ctaLocation,
     <section class="page-end container" aria-labelledby="page-end-title">
       <h2 id="page-end-title" class="display h2">Спробуйте на своєму магазині</h2>
       <p class="lead">
-        Відкрийте бота Cartium, назвіть магазин і додайте токен свого бота. {TRIAL_DAYS} днів безкоштовно, без картки.
+        Відкрийте бота Cartium і назвіть магазин: бота для нього Telegram створить сам. {TRIAL} безкоштовно, без картки.
       </p>
       <div class="page-ctas">
         <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-track="create_store" data-cta-location={`${ctaLocation}_bottom`}>

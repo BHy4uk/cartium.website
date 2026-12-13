@@ -48,14 +48,46 @@ const originalSrc = await webp(teeOriginal, 900);
 <section class="section growth" id="growth" aria-labelledby="growth-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="growth-title" class="display h2">Коли продажі пішли, вмикайте інструменти росту</h2>
-      <p class="lead">Усе вже вбудовано в магазин. Спробуйте тут.</p>
+      <h2 id="growth-title" class="display h2">Продавайте вдруге тим, хто вже купив</h2>
+      <p class="lead">В Instagram не напишеш одразу всім, хто колись у вас купував. У Cartium база покупців ваша: розсилки, промокоди й нагадування повертають їх у магазин.</p>
     </div>
 
-    <!-- One focal tool, then four quiet ones: a big before/after the eye lands on first, and a calm
-         row of cards that each say one thing with one picture. -->
+    <!-- Repeat sales first: the three ways the bot brings a past buyer back. AI photo follows as the
+         tool for the catalogue itself. -->
+    <ul class="tools">
+      <li class="tool">
+        <div class="tool-pic tool-pic--remind" aria-hidden="true">
+          <p class="remind-msg">
+            <span class="remind-when"><Icon name="megaphone" /> Розсилка · Постійні покупці</span>
+            Нова колекція вже в магазині. Для своїх −10% до неділі.
+          </p>
+        </div>
+        <h3 class="tool-title">Розсилка в чат покупця</h3>
+        <p class="tool-text">Повідомлення від вашого бота всім покупцям або сегменту: нові, повторні, VIP. Не губиться в стрічці.</p>
+      </li>
+      <li class="tool">
+        <div class="tool-pic tool-pic--remind" aria-hidden="true">
+          <p class="remind-msg">
+            <span class="remind-when"><Icon name="bell-ringing" /> Через 30 хвилин</span>
+            Ви залишили в кошику Джинси, 30. Повернутися до оформлення?
+          </p>
+        </div>
+        <h3 class="tool-title">Нагадає про кошик</h3>
+        <p class="tool-text">Бот сам напише тим, хто не дооформив. Текст і час обираєте ви.</p>
+      </li>
+      <li class="tool">
+        <div class="tool-pic tool-pic--coupons" aria-hidden="true">
+          <span class="coupon"><b>VIP10</b><i>−10%</i></span>
+          <span class="coupon"><b>COMEBACK</b><i>−150 грн</i></span>
+          <span class="coupon"><b>FIRST</b><i>−5%</i></span>
+        </div>
+        <h3 class="tool-title">Промокоди для своїх</h3>
+        <p class="tool-text">Знижка для VIP, нових і тих, хто давно не купував. Покупець бачить свої замовлення в кабінеті.</p>
+      </li>
+    </ul>
+
+    <!-- The catalogue tool: a big before/after you can drag. -->
     <article class="ai-stage glow-host" data-ai>
-      <div class="aura glow" data-glow-for=".ai-compare" aria-hidden="true"></div>
       <div class="ai-copy">
         <p class="eyebrow ai-eyebrow"><Icon name="sparkle" /> AI-фото</p>
         <h3 class="ai-title">Фото для каталогу без фотографа</h3>
@@ -97,48 +129,6 @@ const originalSrc = await webp(teeOriginal, 900);
       </div>
     </article>
 
-    <ul class="tools">
-      <li class="tool">
-        <div class="tool-pic tool-pic--remind" aria-hidden="true">
-          <p class="remind-msg">
-            <span class="remind-when"><Icon name="bell-ringing" /> Через 30 хвилин</span>
-            Ви залишили в кошику Джинси, 30. Повернутися до оформлення?
-          </p>
-        </div>
-        <h3 class="tool-title">Нагадає про кошик</h3>
-        <p class="tool-text">Бот сам напише тим, хто не дооформив. Текст і час обираєте ви.</p>
-      </li>
-      <li class="tool">
-        <div class="tool-pic tool-pic--import" aria-hidden="true">
-          <span class="import-num">2 000</span>
-          <span class="import-files"><Icon name="file-csv" /><Icon name="file-xls" /></span>
-        </div>
-        <h3 class="tool-title">Товари одним файлом</h3>
-        <p class="tool-text">До 2 000 позицій з CSV або XLSX, з варіантами і фото. Скасувати можна 7 днів.</p>
-      </li>
-      <li class="tool">
-        <div class="tool-pic tool-pic--pause">
-          <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Пауза оформлення" data-pause-switch>
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </button>
-          <span class="pause-state" data-pause-shop aria-hidden="true">
-            <span class="pause-on"><Icon name="check" /> Оформлення відкрите</span>
-            <span class="pause-off"><Icon name="pause" /> На паузі</span>
-          </span>
-        </div>
-        <h3 class="tool-title">Пауза на відпустку</h3>
-        <p class="tool-text">Каталог лишається відкритим, нові замовлення чекають на вас.</p>
-      </li>
-      <li class="tool">
-        <div class="tool-pic tool-pic--coupons" aria-hidden="true">
-          <span class="coupon"><b>VIP10</b><i>−10%</i></span>
-          <span class="coupon"><b>COMEBACK</b><i>−150 грн</i></span>
-          <span class="coupon"><b>FIRST</b><i>−5%</i></span>
-        </div>
-        <h3 class="tool-title">Кабінет з бонусами</h3>
-        <p class="tool-text">Історія замовлень і промокоди для VIP, нових і тих, хто давно не купував.</p>
-      </li>
-    </ul>
   </div>
 </section>
 
@@ -155,7 +145,6 @@ const originalSrc = await webp(teeOriginal, 900);
     padding: clamp(20px, 3vw, 44px);
     border-radius: calc(var(--r-card) + 8px);
     background:
-      radial-gradient(70% 90% at 85% 50%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
       linear-gradient(180deg, var(--surface-2), var(--surface));
     box-shadow: inset 0 0 0 1px var(--line);
   }
@@ -460,9 +449,9 @@ const originalSrc = await webp(teeOriginal, 900);
   /* ---------- Four quiet tools ---------- */
   .tools {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    margin-top: 16px;
+    margin-bottom: 16px;
   }
   .tool {
     display: grid;
@@ -690,13 +679,33 @@ const originalSrc = await webp(teeOriginal, 900);
       width: min(100%, calc(var(--ai-h) * 3 / 4));
     }
     .tools {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  /* Phones: the three cards become one swipeable row instead of three screens of stack. */
+  @media (max-width: 760px) {
+    .tools {
+      display: flex;
+      gap: 12px;
+      margin-inline: calc(var(--gutter, 20px) * -1);
+      padding-inline: var(--gutter, 20px);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter, 20px);
+      scrollbar-width: none;
+    }
+    .tools::-webkit-scrollbar {
+      display: none;
+    }
+    .tool {
+      flex: 0 0 min(78%, 300px);
+      scroll-snap-align: start;
+    }
+    .tool-pic {
+      height: 150px;
     }
   }
   @media (max-width: 560px) {
-    .tools {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .ops {
       gap: 6px;
     }

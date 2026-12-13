@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 import Phone from '../components/Phone.astro';
 import Icon from '../components/Icon.astro';
-import { DOCS_LINKS, PLANS } from '../config';
+import { DOCS_LINKS, PLANS, TRIAL_AFTER } from '../config';
 import { href } from '../lib/site';
 import orderTtn from '../assets/shots/order-ttn.png';
 
@@ -46,7 +46,7 @@ const pro = PLANS.find((p) => p.id === 'pro')!;
       <ul>
         <li><strong>Бізнес-кабінет Нової пошти</strong> (договір з перевізником): у ньому створюється API ключ.</li>
         <li>Активна послуга <strong>«Інтернет-торгівля»</strong> в кабінеті, інакше накладні через API можуть не створюватися.</li>
-        <li><strong>Тариф Pro</strong> (${pro.monthly} на місяць) або Business. У 14 днів пробного періоду діє Pro, тож Нову пошту можна підключити одразу.</li>
+        <li><strong>Тариф Pro</strong> (${pro.monthly} на місяць) або Business. Протягом {TRIAL_AFTER} пробного періоду діє Pro, тож Нову пошту можна підключити одразу.</li>
       </ul>
     </div>
   </section>

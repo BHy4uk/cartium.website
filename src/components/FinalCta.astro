@@ -2,7 +2,7 @@
 import QRCode from 'qrcode';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { BOT_HANDLE, SIGNUP_URL, CHANNEL_URL, SUPPORT_HANDLE, SUPPORT_URL, TRIAL_DAYS } from '../config';
+import { BOT_HANDLE, SIGNUP_URL, CHANNEL_URL, SUPPORT_URL, TRIAL, PILOT_SHOPS, FOUNDERS_LEFT } from '../config';
 
 // Desktop visitors usually have Telegram on their phone: give them a code to scan.
 const qr = await QRCode.toString(SIGNUP_URL, {
@@ -14,17 +14,16 @@ const qr = await QRCode.toString(SIGNUP_URL, {
 const qrSvg = qr.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
 
 // The last doubts, answered next to the button (each one is covered in the FAQ).
-const points = ['Без програміста і сайту', '0% з продажів', 'Картка на старті не потрібна', 'Дані зберігаються, навіть якщо зробите паузу'];
+const points = ['Без програміста і сайту', '0% з продажів', 'Картка на старті не потрібна', `Вільно ${FOUNDERS_LEFT} з ${PILOT_SHOPS} місць для перших магазинів`];
 ---
 <section class="final" id="start" aria-labelledby="final-title">
   <div class="container">
     <div class="final-panel stage" data-final>
-      <div class="aura final-aura" data-final-aura aria-hidden="true"></div>
       <div class="final-mark" aria-hidden="true"><Logo wordmark={false} /></div>
       <div class="final-copy">
         <h2 id="final-title" class="display h2"><span class="chrome-text">Запустіть магазин сьогодні ввечері</span></h2>
         <p class="final-lead">
-          Відкрийте бота і натисніть «Створити мій магазин». {TRIAL_DAYS} днів безкоштовно.
+          Відкрийте бота і натисніть «Створити магазин». {TRIAL} безкоштовно з усіма можливостями Pro.
         </p>
         <ul class="final-points">
           {points.map((p) => (
@@ -32,7 +31,7 @@ const points = ['Без програміста і сайту', '0% з прода
           ))}
         </ul>
         <div class="final-ctas">
-          <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener" data-magnetic>
+          <a class="btn btn-primary" href={SIGNUP_URL} target="_blank" rel="noopener">
             Створити магазин
             <span class="btn-icon"><Icon name="paper-plane-tilt" /></span>
           </a>
@@ -42,7 +41,7 @@ const points = ['Без програміста і сайту', '0% з прода
             </a>
           ) : (
             <a class="btn btn-ghost final-ghost" href={SUPPORT_URL} target="_blank" rel="noopener">
-              <Icon name="telegram-logo" /> Написати @{SUPPORT_HANDLE}
+              <Icon name="users-three" /> Зайняти місце
             </a>
           )}
         </div>
